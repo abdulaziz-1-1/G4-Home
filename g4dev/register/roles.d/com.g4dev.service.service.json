@@ -1,0 +1,1 @@
+{"appId":"com.g4dev.service","type":"regular","allowedNames":["com.g4dev.service"],"trustLevel":"default","permissions":[{"service":"com.g4dev.service","inbound":["*"],"outbound":["*"]},{"service":"com.webos.applicationManager","outbound":["*"]},{"service":"com.webos.appInstallService","outbound":["*"]}]}

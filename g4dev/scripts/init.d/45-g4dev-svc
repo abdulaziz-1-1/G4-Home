@@ -1,0 +1,3 @@
+#!/bin/sh
+# retired in G4 v1 (registration repair moved to 40-g4devd). Kept as a harmless no-op.
+exit 0

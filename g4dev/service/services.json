@@ -1,0 +1,9 @@
+{
+  "id": "com.g4dev.service",
+  "description": "G4 Home backend service",
+  "services": [
+    {
+      "name": "com.g4dev.service"
+    }
+  ]
+}

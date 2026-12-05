@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.g4dev.daemon
+Exec=/bin/sh /var/lib/webosbrew/init.d/40-g4devd
+Type=dynamic

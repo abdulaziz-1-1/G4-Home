@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible issue in G4 Home
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: G4 Home version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: TV model, firmware and SDK
+      description: Do not include serial numbers or network identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or nonpersonal screenshots (optional)
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed tokens, keys, personal media and network identifiers from all attachments.
+          required: true

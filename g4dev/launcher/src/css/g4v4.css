@@ -1,0 +1,52 @@
+/* G4 Home 2.1 — app tiles show the app's own icon (no brand-coloured cards), one size, one focus ring.
+   Loaded after g4v3.css; only tiles are touched, the rest of the identity stays as it is. */
+:root { --app: 176px; --r-app: 26px; --ring: 0 0 0 3px rgba(10, 10, 12, .9), 0 0 0 6px rgba(255, 255, 255, .96); }
+body.kids { --app: 220px; }
+
+/* ---------- square app tiles ---------- */
+.tile.app, .tile.qa { --tile-w: var(--app); --tile-h: var(--app); }
+.tile.app .card, .tile.qa .card {
+  border-radius: var(--r-app); background: rgba(255, 255, 255, .06);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .42), 0 2px 6px rgba(0, 0, 0, .3);
+  transition: transform .34s var(--spring), box-shadow .26s ease, opacity .26s ease;
+}
+.tile.app .card::after, .tile.qa .card::after { display: none; }
+.tile.app .card .gloss, .tile.qa .card .gloss { opacity: .55; }
+
+/* full-bleed store icons: the icon is the tile */
+.tile.app .card img.ico { max-width: none; max-height: none; border-radius: 0; filter: none; opacity: 0; transition: opacity .25s ease; }
+.tile.app .card.ready img.ico, .tile.app .card.ico-full img.ico, .tile.app .card.ico-glyph img.ico { opacity: 1; }
+.tile.app .card.ico-full img.ico { width: 100%; height: 100%; object-fit: cover; }
+
+/* glyph icons (system apps: white symbol on transparency) and quick actions: one neutral surface */
+.tile.app .card.ico-glyph, .tile.qa .card {
+  background: linear-gradient(155deg, #2c2c34 0%, #1c1c22 52%, #141418 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 12px 26px rgba(0, 0, 0, .42), 0 2px 6px rgba(0, 0, 0, .3);
+}
+.tile.app .card.ico-glyph img.ico { width: 60%; height: 60%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+.tile.app .card .glyph, .tile.qa .card .glyph { font-size: 66px; color: rgba(255, 255, 255, .92); }
+
+/* ---------- focus: scale + ring with a dark gap (readable on any icon colour) ---------- */
+.tile.app:focus .card, .tile.qa:focus .card { transform: scale(1.1) translateY(-6px); box-shadow: var(--ring), 0 26px 50px rgba(0, 0, 0, .62); }
+.track:focus-within .tile.app:not(:focus) .card, .track:focus-within .tile.qa:not(:focus) .card { opacity: .86; }
+.tile.app .name, .tile.qa .name { width: calc(100% + 36px); margin-inline: -18px; font-size: 22px; margin-top: 16px; }
+.tile.app:focus .name, .tile.qa:focus .name { transform: translateY(12px); }
+body.kids .tile.app .name { font-size: 26px; }
+.tile.app .flag { top: 10px; inset-inline-end: 10px; font-size: 17px; padding: 2px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.tile.app .flag.live { inset-inline-end: auto; inset-inline-start: 10px; }
+.tile.app.dim .card { opacity: .38; }
+body.editing .tile.app.moving .card { box-shadow: var(--ring); }
+
+/* ---------- uniform rows: device cards share the app tile height ---------- */
+.tile.dev { --tile-w: 312px; --tile-h: var(--app); }
+.tile.dev:focus .card { transform: scale(1.07) translateY(-6px); box-shadow: var(--ring), 0 26px 50px rgba(0, 0, 0, .62); }
+
+/* ---------- apps page grid: 8 square tiles per row (6 for kids) ---------- */
+#p-apps .grid { grid-template-columns: repeat(8, var(--app)); gap: 58px 40px; }
+body.kids #p-apps .grid { grid-template-columns: repeat(6, var(--app)); }
+
+/* ---------- ambient clock moves with transform (top/left transitions re-ran layout every frame) ---------- */
+#ambient .box { left: 0; top: 0; transition: transform 6s ease-in-out; will-change: transform; }
+
+/* ---------- idle: stop wallpaper motion (LG's screensaver covers the screen anyway) ---------- */
+body.idle #wall .photo, body.idle #wall .layer { animation-play-state: paused; }

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>G4 Remote</title>
+<style>
+:root { --acc: #e8c76a; --bg: #000; --card: #141417; --card2: #1d1d22; --line: rgba(255,255,255,.08); --text: #f5f5f7; --muted: rgba(235,235,245,.6); --ok: #32d74b; --bad: #ff453a; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Tahoma, sans-serif; font-size: 16px; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); min-height: 100vh; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px; }
+header .b { font-weight: 700; color: var(--acc); letter-spacing: 1px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+header .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+header .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+header .now { font-size: 13px; color: var(--muted); text-align: end; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header button { background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+section { display: none; padding: 8px 16px 20px; }
+section.on { display: block; }
+h2 { font-size: 15px; color: var(--muted); font-weight: 500; margin: 18px 4px 10px; }
+.pad { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 18px auto 10px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #222228, #121215); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); touch-action: none; }
+.pad button { position: absolute; background: none; border: none; color: var(--text); font-size: 26px; width: 34%; height: 34%; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.pad button:active { background: rgba(232,199,106,.15); }
+.pad .u { top: 2%; left: 33%; } .pad .d { bottom: 2%; left: 33%; } .pad .l { left: 2%; top: 33%; } .pad .r { right: 2%; top: 33%; }
+.pad .ok { top: 31%; left: 31%; width: 38%; height: 38%; background: linear-gradient(160deg, #2a2a31, #18181c); border: 1px solid var(--line); font-size: 18px; font-weight: 600; color: var(--acc); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.touch { height: 300px; margin: 18px 0 10px; border-radius: 28px; background: linear-gradient(160deg, #1a1a1f, #0e0e11); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; touch-action: none; position: relative; overflow: hidden; }
+.touch .ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(232,199,106,.25); transform: translate(-50%, -50%) scale(.2); opacity: 0; pointer-events: none; transition: transform .35s, opacity .45s; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.row.r4 { grid-template-columns: repeat(4, 1fr); } .row.r2 { grid-template-columns: 1fr 1fr; }
+.k { background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 16px; padding: 14px 6px; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; transition: transform .08s, background .15s; }
+.k:active { transform: scale(.95); background: var(--card2); }
+.k .e { font-size: 22px; line-height: 1; }
+.k small { font-size: 11px; color: var(--muted); }
+.k.acc { background: var(--acc); color: #000; border: none; font-weight: 600; }
+.k.red { background: #3a1015; color: #ff8a8a; } .k.green { background: #0f2f1a; color: #7ee28f; } .k.yellow { background: #33301a; color: #ffe066; } .k.blue { background: #101a3a; color: #7fb0ff; }
+.k.danger { color: var(--bad); }
+.seg { display: flex; background: var(--card); border-radius: 12px; padding: 3px; gap: 3px; margin-top: 6px; }
+.seg button { flex: 1; background: none; border: none; color: var(--muted); padding: 8px; border-radius: 9px; font-size: 13px; }
+.seg button.on { background: var(--card2); color: var(--text); }
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.app { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; text-align: center; color: var(--muted); }
+.app img { width: 54px; height: 54px; object-fit: contain; border-radius: 12px; }
+.app:active { transform: scale(.95); }
+.field { display: flex; gap: 8px; margin: 8px 0; }
+.field input, .field textarea { flex: 1; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 14px; padding: 13px 14px; font-size: 16px; outline: none; font-family: inherit; }
+.field input:focus, .field textarea:focus { border-color: var(--acc); }
+.btn { background: var(--acc); color: #000; border: none; border-radius: 14px; padding: 0 18px; font-size: 15px; font-weight: 600; min-height: 48px; }
+.btn.g { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+.note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 6px 4px; }
+.list .it { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border-radius: 14px; margin-bottom: 8px; border: 1px solid var(--line); }
+.list .it .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.list .it .sz { font-size: 12px; color: var(--muted); }
+.list .it button { background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+.prog { height: 6px; background: var(--card2); border-radius: 3px; overflow: hidden; margin: 10px 0; }
+.prog i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+.drop { border: 2px dashed rgba(232,199,106,.4); border-radius: 20px; padding: 30px 16px; text-align: center; color: var(--muted); font-size: 14px; margin: 10px 0; }
+.drop .e { font-size: 38px; display: block; margin-bottom: 8px; }
+.screen img { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #0a0a0c; aspect-ratio: 16/9; object-fit: contain; display: block; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 22px; font-weight: 300; }
+.stat small { font-size: 11px; color: var(--muted); }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: rgba(12,12,14,.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 9px 0 10px; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav button .e { font-size: 21px; }
+nav button.on { color: var(--acc); }
+#toast { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -80px); background: #26262c; color: var(--text); padding: 10px 18px; border-radius: 14px; font-size: 14px; transition: transform .3s; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.6); max-width: 90vw; }
+#toast.on { transform: translate(-50%, 0); }
+.vol { display: flex; gap: 10px; align-items: center; margin: 12px 0; }
+.vol .bar { flex: 1; height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; }
+.vol .bar i { display: block; height: 100%; background: var(--acc); }
+</style>
+</head>
+<body>
+<header><div class="b"><span class="dot" id="dot"></span>G4 Remote</div><div class="now" id="now">…</div><button id="langBtn">EN</button></header>
+
+<section id="s-remote" class="on">
+  <div class="seg" id="modeSeg"><button data-m="pad" class="on" data-t="pad">أزرار</button><button data-m="touch" data-t="touchpad">لوحة لمس</button></div>
+  <div class="pad" id="pad">
+    <button class="u" data-k="UP">▲</button><button class="l" data-k="LEFT">◀</button><button class="ok" data-k="ENTER">OK</button><button class="r" data-k="RIGHT">▶</button><button class="d" data-k="DOWN">▼</button>
+  </div>
+  <div class="touch" id="touch" style="display:none"><span data-t="touchHelp">اسحب للتنقل • انقر = OK • ضغطة مطولة = رجوع</span></div>
+  <div class="row">
+    <button class="k" data-k="BACK"><span class="e">↩</span><small data-t="back">رجوع</small></button>
+    <button class="k acc" data-k="HOME"><span class="e">⌂</span><small style="color:#000" data-t="home">الرئيسية</small></button>
+    <button class="k" data-k="EXIT"><span class="e">✕</span><small data-t="exit">خروج</small></button>
+  </div>
+  <div class="vol"><button class="k" style="min-width:64px" data-k="VOLUMEDOWN">🔉</button><div class="bar"><i id="volBar"></i></div><span id="volNum" style="min-width:28px;text-align:center;color:var(--muted)">–</span><button class="k" style="min-width:64px" data-k="VOLUMEUP">🔊</button></div>
+  <div class="row r4">
+    <button class="k" data-k="MUTE"><span class="e">🔇</span></button>
+    <button class="k" data-k="REWIND"><span class="e">⏪</span></button>
+    <button class="k" data-k="PLAY"><span class="e">⏯</span></button>
+    <button class="k" data-k="FASTFORWARD"><span class="e">⏩</span></button>
+  </div>
+  <div class="row r4">
+    <button class="k red" data-k="RED">●</button><button class="k green" data-k="GREEN">●</button><button class="k yellow" data-k="YELLOW">●</button><button class="k blue" data-k="BLUE">●</button>
+  </div>
+  <div class="row r2">
+    <button class="k" data-k="CHANNELUP"><span class="e">CH ▲</span></button><button class="k" data-k="CHANNELDOWN"><span class="e">CH ▼</span></button>
+  </div>
+  <h2 data-t="type">كتابة نص في الحقل المحدد على التلفزيون</h2>
+  <div class="field"><input id="txt" type="text" autocomplete="off" placeholder="…"><button class="btn" id="txtSend" data-t="send">إرسال</button></div>
+  <div class="row r2"><button class="k" id="txtEnter" data-t="enter">إدخال ⏎</button><button class="k" id="txtClear" data-t="clear">مسح الحقل</button></div>
+</section>
+
+<section id="s-apps">
+  <h2 data-t="inputs">المداخل</h2>
+  <div class="apps" id="inputs"></div>
+  <h2 data-t="apps">التطبيقات</h2>
+  <div class="apps" id="apps"></div>
+</section>
+
+<section id="s-send">
+  <h2 data-t="sendLink">إرسال رابط إلى التلفزيون</h2>
+  <div class="field"><input id="url" type="url" dir="ltr" placeholder="https://youtube.com/watch?v=… / video.mp4 / any page"><button class="btn" id="urlSend" data-t="send">إرسال</button></div>
+  <p class="note" data-t="sendNote">روابط يوتيوب تُفتح في تطبيق YouTube، وروابط الفيديو والصوت المباشرة تُشغَّل في مشغّل G4، وبقية الروابط في المتصفح.</p>
+  <h2 data-t="sendFile">إرسال ملفات (فيديو، صور، موسيقى، IPK)</h2>
+  <label class="drop" for="file"><span class="e">⇪</span><span data-t="pick">اختر ملفات من الجوال</span></label>
+  <input id="file" type="file" multiple style="display:none">
+  <div class="prog" id="upProg" style="display:none"><i></i></div><div class="note" id="upMsg"></div>
+  <h2 data-t="onTv">على التلفزيون</h2>
+  <div class="list" id="files"></div>
+</section>
+
+<section id="s-screen">
+  <h2 data-t="screenNow">شاشة التلفزيون الآن</h2>
+  <div class="screen"><img id="shot" alt=""></div>
+  <div class="row r2" style="margin-top:12px"><button class="k" id="shotBtn" data-t="refresh">تحديث</button><button class="k" id="liveBtn" data-t="live">مباشر</button></div>
+  <p class="note" data-t="shotNote">المحتوى المحمي (نتفليكس وغيرها) يظهر أسود — هذا قيد من النظام.</p>
+  <h2 data-t="controls">تحكم سريع</h2>
+  <div class="row">
+    <button class="k" id="picBtn"><span class="e">☀</span><small id="picVal">—</small></button>
+    <button class="k" id="soutBtn"><span class="e">🔈</span><small id="soutVal">—</small></button>
+    <button class="k" id="sleepBtn"><span class="e">☾</span><small id="sleepVal">—</small></button>
+    <button class="k" id="screenOffBtn"><span class="e">▭</span><small data-t="screenOff">إطفاء الشاشة</small></button>
+    <button class="k" id="screenOnBtn"><span class="e">▣</span><small data-t="screenOn">تشغيل الشاشة</small></button>
+    <button class="k" id="boostBtn"><span class="e">⚡</span><small data-t="boost">تحرير الذاكرة</small></button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="row r2" style="margin-top:16px"><button class="k" id="toastBtn" data-t="sendMsg">رسالة على الشاشة</button><button class="k danger" id="powerBtn" data-t="powerOff">إطفاء التلفزيون</button></div>
+</section>
+
+<nav>
+  <button data-s="remote" class="on"><span class="e">◎</span><span data-t="remote">الريموت</span></button>
+  <button data-s="apps"><span class="e">▦</span><span data-t="apps">التطبيقات</span></button>
+  <button data-s="send"><span class="e">⇪</span><span data-t="send2">إرسال</span></button>
+  <button data-s="screen"><span class="e">▣</span><span data-t="screen">الشاشة</span></button>
+</nav>
+<div id="toast"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var TOKEN = q.get('k') || localStorage.getItem('g4k') || '';
+  if (q.get('k')) { localStorage.setItem('g4k', TOKEN); history.replaceState(null, '', location.pathname); }
+  var lang = localStorage.getItem('g4lang') || (navigator.language || 'ar').slice(0, 2) === 'ar' ? 'ar' : 'en';
+  lang = localStorage.getItem('g4lang') || 'ar';
+  var EN = { pad: 'Buttons', touchpad: 'Touchpad', touchHelp: 'Swipe to move • tap = OK • hold = Back', back: 'Back', home: 'Home', exit: 'Exit', type: 'Type into the focused field on the TV', send: 'Send', enter: 'Enter ⏎', clear: 'Clear field',
+    inputs: 'Inputs', apps: 'Apps', sendLink: 'Send a link to the TV', sendNote: 'YouTube links open in YouTube, direct video/audio links play in the G4 player, anything else opens in the browser.',
+    sendFile: 'Send files (video, photos, music, IPK)', pick: 'Choose files from your phone', onTv: 'On the TV', screenNow: 'TV screen now', refresh: 'Refresh', live: 'Live', shotNote: 'Protected content (Netflix etc.) shows black — a system restriction.',
+    controls: 'Quick controls', screenOff: 'Screen off', screenOn: 'Screen on', boost: 'Free memory', sendMsg: 'Message on TV', powerOff: 'Turn TV off', remote: 'Remote', send2: 'Send', screen: 'Screen',
+    play: 'Play', install: 'Install', del: 'Delete', sent: 'Sent ✓', fail: 'Failed', uploading: 'Uploading', done: 'Done', confirmOff: 'Turn the TV off?', msgPrompt: 'Message to show on the TV', off: 'Off', min: 'min' };
+  var AR = { play: 'تشغيل', install: 'تثبيت', del: 'حذف', sent: 'تم الإرسال ✓', fail: 'فشل', uploading: 'جارٍ الرفع', done: 'تم', confirmOff: 'إطفاء التلفزيون؟', msgPrompt: 'نص الرسالة على التلفزيون', off: 'إيقاف', min: 'د' };
+  var arOrig = {};
+  function T(k) { return lang === 'en' ? (EN[k] || k) : (AR[k] || arOrig[k] || k); }
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (e) { var k = e.dataset.t; if (!(k in arOrig)) arOrig[k] = e.textContent; e.textContent = lang === 'en' ? (EN[k] || arOrig[k]) : arOrig[k]; });
+    document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
+  }
+  document.getElementById('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('g4lang', lang); applyLang(); };
+  var toastT;
+  function toast(m) { var e = document.getElementById('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { e.classList.remove('on'); }, 2200); }
+  function api(path, body) {
+    return fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-G4-Token': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { if (r.status === 403) throw new Error('token'); return r.json(); })
+      .then(function (j) { setOnline(true); return j; })
+      .catch(function (e) { setOnline(false); if (String(e.message) === 'token') toast('رمز غير صالح — امسح رمز QR من التلفزيون'); throw e; });
+  }
+  function setOnline(on) { document.getElementById('dot').classList.toggle('on', on); }
+  function buzz() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+  function key(k) { buzz(); return api('/api/key', { key: k }).catch(function () {}); }
+
+  // nav
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + b.dataset.s); });
+      if (b.dataset.s === 'apps') loadApps();
+      if (b.dataset.s === 'send') loadFiles();
+      if (b.dataset.s === 'screen') { shot(); loadAv(); }
+      if (b.dataset.s !== 'screen') stopLive();
+    };
+  });
+  // keys with auto-repeat on hold
+  document.querySelectorAll('[data-k]').forEach(function (b) {
+    var rep = null, t0 = null;
+    function start(e) { e.preventDefault(); key(b.dataset.k); if (/UP|DOWN|LEFT|RIGHT|VOLUME/.test(b.dataset.k)) t0 = setTimeout(function () { rep = setInterval(function () { key(b.dataset.k); }, 160); }, 450); }
+    function end() { clearTimeout(t0); clearInterval(rep); rep = null; }
+    b.addEventListener('touchstart', start, { passive: false }); b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+    b.addEventListener('mousedown', function (e) { if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; start(e); }); b.addEventListener('mouseup', end); b.addEventListener('mouseleave', end);
+  });
+  // mode
+  document.querySelectorAll('#modeSeg button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#modeSeg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.getElementById('pad').style.display = b.dataset.m === 'pad' ? '' : 'none';
+      document.getElementById('touch').style.display = b.dataset.m === 'touch' ? '' : 'none';
+    };
+  });
+  // touchpad gestures
+  (function () {
+    var el = document.getElementById('touch'), sx, sy, st, moved, holdT, acc = { x: 0, y: 0 };
+    function ripple(x, y) { var r = document.createElement('span'); r.className = 'ripple'; var b = el.getBoundingClientRect(); r.style.left = (x - b.left) + 'px'; r.style.top = (y - b.top) + 'px'; el.appendChild(r); requestAnimationFrame(function () { r.style.transform = 'translate(-50%,-50%) scale(1.6)'; r.style.opacity = '1'; setTimeout(function () { r.style.opacity = '0'; setTimeout(function () { r.remove(); }, 500); }, 120); }); }
+    el.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); moved = false; acc = { x: 0, y: 0 }; clearTimeout(holdT); holdT = setTimeout(function () { if (!moved) { key('BACK'); ripple(sx, sy); moved = true; } }, 600); e.preventDefault(); }, { passive: false });
+    el.addEventListener('touchmove', function (e) {
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy, STEP = 48;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { moved = true; clearTimeout(holdT); }
+      while (Math.abs(dx - acc.x) > STEP && Math.abs(dx) >= Math.abs(dy)) { var r = dx > acc.x; key(r ? 'RIGHT' : 'LEFT'); acc.x += r ? STEP : -STEP; }
+      while (Math.abs(dy - acc.y) > STEP && Math.abs(dy) > Math.abs(dx)) { var d = dy > acc.y; key(d ? 'DOWN' : 'UP'); acc.y += d ? STEP : -STEP; }
+      e.preventDefault();
+    }, { passive: false });
+    el.addEventListener('touchend', function (e) { clearTimeout(holdT); if (!moved && Date.now() - st < 400) { key('ENTER'); ripple(sx, sy); } });
+  })();
+  // text
+  function sendText() { var v = document.getElementById('txt').value; if (!v) return; api('/api/text', { text: v, replace: true }).then(function (r) { toast(r.returnValue !== false ? T('sent') : T('fail')); }); }
+  document.getElementById('txtSend').onclick = sendText;
+  document.getElementById('txt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { sendText(); api('/api/enter', {}); } });
+  document.getElementById('txtEnter').onclick = function () { api('/api/enter', {}); };
+  document.getElementById('txtClear').onclick = function () { api('/api/text', { text: '', replace: true }); document.getElementById('txt').value = ''; };
+
+  // apps
+  var appsLoaded = false;
+  function tileEl(id, title, img, onClick) {
+    var d = document.createElement('div'); d.className = 'app';
+    d.innerHTML = (img ? '<img loading="lazy" src="' + img + '">' : '<span style="font-size:34px">▣</span>') + '<span></span>';
+    d.lastChild.textContent = title;
+    d.onclick = function () { buzz(); onClick(); };
+    return d;
+  }
+  function loadApps() {
+    if (appsLoaded) return;
+    api('/api/apps').then(function (r) {
+      appsLoaded = true;
+      var g = document.getElementById('apps'); g.innerHTML = '';
+      (r.apps || []).filter(function (a) { return a.visible && !/^com\.webos\.app\.(hdmi\d|home)$|^com\.g4dev\.home$/.test(a.id); }).sort(function (a, b) { return a.systemApp - b.systemApp || a.title.localeCompare(b.title); }).forEach(function (a) {
+        g.appendChild(tileEl(a.id, a.title, '/icon/' + encodeURIComponent(a.id) + '?k=' + TOKEN, function () { api('/api/launch', { id: a.id }).then(function () { toast(a.title); }); }));
+      });
+    });
+    api('/api/inputs').then(function (r) {
+      var g = document.getElementById('inputs'); g.innerHTML = '';
+      (r.inputs || []).forEach(function (d) {
+        var nm = d.device || d.label || d.id;
+        g.appendChild(tileEl(d.appId, 'HDMI ' + d.port + (nm.indexOf('HDMI') < 0 ? ' • ' + nm : ''), null, function () { api('/api/launch', { id: d.appId }).then(function () { toast('HDMI ' + d.port); }); }));
+      });
+    });
+  }
+
+  // send link
+  document.getElementById('urlSend').onclick = function () {
+    var u = document.getElementById('url').value.trim(); if (!u) return;
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    api('/api/cast', { url: u }).then(function (r) { toast(r.returnValue !== false ? T('sent') : T('fail')); });
+  };
+  // upload
+  document.getElementById('file').onchange = function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    var pr = document.getElementById('upProg'), msg = document.getElementById('upMsg');
+    (function next() {
+      var f = files.shift();
+      if (!f) { pr.style.display = 'none'; msg.textContent = T('done') + ' ✓'; loadFiles(); return; }
+      pr.style.display = ''; msg.textContent = T('uploading') + ': ' + f.name;
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/fs/upload?name=' + encodeURIComponent(f.name) + '&k=' + encodeURIComponent(TOKEN));
+      x.upload.onprogress = function (ev) { if (ev.lengthComputable) { pr.firstChild.style.width = (100 * ev.loaded / ev.total) + '%'; msg.textContent = T('uploading') + ': ' + f.name + ' — ' + Math.round(100 * ev.loaded / ev.total) + '%'; } };
+      x.onload = function () { next(); };
+      x.onerror = function () { msg.textContent = T('fail') + ': ' + f.name; next(); };
+      x.send(f);
+    })();
+    e.target.value = '';
+  };
+  function fmt(b) { var u = ['B', 'KB', 'MB', 'GB'], i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; }
+  function loadFiles() {
+    api('/api/fs/roots').then(function (r) {
+      var up = (r.roots || []).filter(function (x) { return x.kind === 'uploads'; })[0];
+      if (!up) return;
+      return api('/api/fs/list?path=' + encodeURIComponent(up.path)).then(function (l) {
+        var box = document.getElementById('files'); box.innerHTML = '';
+        (l.items || []).filter(function (x) { return !x.dir && !/\.part$/.test(x.name); }).forEach(function (it) {
+          var d = document.createElement('div'); d.className = 'it';
+          d.innerHTML = '<div class="nm"></div><div class="sz">' + fmt(it.size) + '</div>';
+          d.firstChild.textContent = it.name;
+          var act = null;
+          if (it.kind === 'video' || it.kind === 'audio') act = [T('play'), function () { api('/api/launch', { id: 'com.g4dev.home', params: { action: 'play', path: it.path } }).then(function () { toast(T('play') + ' ▶'); }); }];
+          else if (it.kind === 'image') act = [T('play'), function () { api('/api/launch', { id: 'com.g4dev.home', params: { action: 'view', path: it.path } }); }];
+          else if (it.kind === 'ipk') act = [T('install'), function () { api('/api/store/install', { file: it.path }).then(function (x) { toast(x.returnValue ? T('install') + '…' : (x.errorText || T('fail'))); }); }];
+          if (act) { var b = document.createElement('button'); b.textContent = act[0]; b.onclick = act[1]; d.appendChild(b); }
+          var del = document.createElement('button'); del.textContent = '✕'; del.onclick = function () { api('/api/fs/delete', { path: it.path }).then(loadFiles); }; d.appendChild(del);
+          box.appendChild(d);
+        });
+      });
+    }).catch(function () {});
+  }
+
+  // screen
+  var liveT = null;
+  function shot() { var img = document.getElementById('shot'); img.src = '/api/screenshot?w=960&h=540&k=' + encodeURIComponent(TOKEN) + '&t=' + Date.now(); }
+  function stopLive() { clearInterval(liveT); liveT = null; document.getElementById('liveBtn').classList.remove('acc'); }
+  document.getElementById('shotBtn').onclick = shot;
+  document.getElementById('liveBtn').onclick = function () { if (liveT) return stopLive(); this.classList.add('acc'); shot(); liveT = setInterval(shot, 1500); };
+  var PIC = { vivid: 'حيوي', normal: 'قياسي', eco: 'موفر', cinema: 'سينما', sports: 'رياضة', game: 'ألعاب', filmMaker: 'صانع الأفلام', expert1: 'خبير ساطع', expert2: 'خبير داكن' };
+  var SOUT = { tv_speaker: 'سماعات التلفزيون', external_arc: 'HDMI ARC', bt_soundbar: 'بلوتوث', external_optical: 'بصري', headphone: 'سماعة' };
+  var av = null;
+  function loadAv() {
+    api('/api/av').then(function (r) { av = r; document.getElementById('picVal').textContent = PIC[r.picture.pictureMode] || r.picture.pictureMode; document.getElementById('soutVal').textContent = SOUT[r.sound.soundOutput] || r.sound.soundOutput; });
+    api('/api/stats').then(function (r) { var s = r.stats; document.getElementById('stats').innerHTML = '<div class="stat"><b>' + s.cpu + '%</b><small>CPU</small></div><div class="stat"><b>' + s.temp + '°</b><small>SoC</small></div><div class="stat"><b>' + Math.round(s.memAvailable / 1024) + '</b><small>MB RAM</small></div>'; });
+  }
+  function cycle(list, cur) { var k = Object.keys(list), i = k.indexOf(cur); return k[(i + 1) % k.length]; }
+  document.getElementById('picBtn').onclick = function () { if (!av) return; var n = cycle(PIC, av.picture.pictureMode); api('/api/picture', { key: 'pictureMode', value: n }).then(function () { toast(PIC[n]); loadAv(); }); };
+  document.getElementById('soutBtn').onclick = function () { if (!av) return; var n = cycle(SOUT, av.sound.soundOutput); api('/api/sound', { key: 'soundOutput', value: n }).then(function (r) { toast(r.returnValue !== false ? SOUT[n] : T('fail')); loadAv(); }); };
+  var SLEEP = [0, 15, 30, 60, 90, 120], sleepI = 0;
+  document.getElementById('sleepBtn').onclick = function () { sleepI = (sleepI + 1) % SLEEP.length; var m = SLEEP[sleepI]; api('/api/power', { action: 'sleep', minutes: m }).then(function () { document.getElementById('sleepVal').textContent = m ? m + ' ' + T('min') : T('off'); toast((m ? m + ' ' + T('min') : T('off'))); }); };
+  document.getElementById('screenOffBtn').onclick = function () { api('/api/power', { action: 'screenOff' }); };
+  document.getElementById('screenOnBtn').onclick = function () { api('/api/power', { action: 'screenOn' }); };
+  document.getElementById('boostBtn').onclick = function () { api('/api/sys/boost', {}).then(function (r) { toast('+' + Math.max(0, r.freedMB) + ' MB → ' + r.memAvailableMB + ' MB'); loadAv(); }); };
+  document.getElementById('toastBtn').onclick = function () { var m = prompt(T('msgPrompt')); if (m) api('/api/toast', { message: m }); };
+  document.getElementById('powerBtn').onclick = function () { if (confirm(T('confirmOff'))) api('/api/power', { action: 'off' }); };
+
+  // live status (now playing + volume)
+  var titles = {};
+  api('/api/apps').then(function (r) { (r.apps || []).forEach(function (a) { titles[a.id] = a.title; }); }).catch(function () {});
+  function live() {
+    if (!window.EventSource) return;
+    var es = new EventSource('/api/events?k=' + encodeURIComponent(TOKEN));
+    es.onopen = function () { setOnline(true); };
+    es.onmessage = function (m) {
+      var e = JSON.parse(m.data);
+      document.getElementById('now').textContent = e.fg ? '▶ ' + (titles[e.fg] || e.fg) : '';
+      if (typeof e.volume === 'number') { document.getElementById('volBar').style.width = e.volume + '%'; document.getElementById('volNum').textContent = e.muted ? '🔇' : e.volume; }
+    };
+    es.onerror = function () { setOnline(false); es.close(); setTimeout(live, 4000); };
+  }
+  applyLang();
+  api('/api/ping').then(function (r) { if (!r.authed) toast('امسح رمز QR من إعدادات G4 على التلفزيون'); }).catch(function () {});
+  live();
+})();
+</script>
+</body>
+</html>

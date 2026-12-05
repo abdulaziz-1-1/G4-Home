@@ -1,0 +1,22 @@
+{
+  "appId": "com.g4dev.home",
+  "type": "regular",
+  "allowedNames": [
+    "com.g4dev.home*"
+  ],
+  "trustLevel": "public",
+  "permissions": [
+    {
+      "service": "com.g4dev.service",
+      "outbound": [
+        "*"
+      ]
+    },
+    {
+      "service": "com.webos.applicationManager",
+      "outbound": [
+        "*"
+      ]
+    }
+  ]
+}

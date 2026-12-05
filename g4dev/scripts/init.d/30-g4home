@@ -1,0 +1,13 @@
+#!/bin/sh
+# G4 Home boot hook (non-blocking): start backend early, then re-assert the Home takeover
+# after accountmanager finishes (it can reset default apps during boot).
+(
+  sleep 6
+  luna-send -n 1 -w 10000 luna://com.g4dev.service/ping '{}' >/dev/null 2>&1
+  sleep 19
+  if [ -f /var/webos-profile/override/g4dev.json ]; then
+    luna-send -n 1 'luna://com.webos.applicationManager/setDefaultApp' '{"category":"home","appId":"com.g4dev.home"}' >/dev/null 2>&1
+    luna-send -n 1 'luna://com.webos.service.systemprofile/debug/rescan' '{}' >/dev/null 2>&1
+  fi
+) </dev/null >/dev/null 2>&1 &
+exit 0

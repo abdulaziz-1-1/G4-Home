@@ -1,0 +1,24 @@
+# Generated and local artifacts
+/dist/
+**/__pycache__/
+*.pyc
+*.ipk
+*.tar.gz
+*.tgz
+*.zip
+*.log
+*.log.*
+*.key
+*.pem
+*.p12
+*.pfx
+rootkey*
+.env
+.env.*
+/backups/
+/private/
+/screenshots-local/
+/g4data/
+/node_modules/
+.DS_Store
+Thumbs.db

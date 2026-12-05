@@ -1,0 +1,84 @@
+/* G4 Home v1.5 — polish layer: IBM Plex Sans Arabic, OLED contrast, calmer inner pages,
+   opaque readable surfaces, unified focus states, elegant selection motion, no clipped content. */
+html, body, button, input, html[lang=ar] body { font-family: 'IBM Plex Sans Arabic', 'LG Smart UI AR HE TH', 'LG Smart UI', sans-serif; }
+:root { --spring: cubic-bezier(.34, 1.4, .64, 1); --surface: rgba(26, 26, 30, .9); --surface2: rgba(38, 38, 44, .92); --line: rgba(255, 255, 255, .08); --r: 20px; }
+body { letter-spacing: 0; }
+#hero .title { font-weight: 700; letter-spacing: 0; }
+#greet .t { font-weight: 300; }
+
+/* ---- OLED: true blacks, brighter photos, no brown haze ---- */
+#wall.w-nature .photo, #wall.w-photo .photo, #wall.w-family .photo { opacity: 1; }
+#wall .shade, html[dir=rtl] #wall .shade { background:
+  linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 44%, rgba(0,0,0,.72) 70%, #000 96%); }
+#wall .glow.on { opacity: .55; }
+#wall.w-art .glow.on, #wall.w-aurora .glow.on, #wall.w-black .glow.on { opacity: .9; }
+
+/* ---- home: no duplicate clock / weather (the glance panel owns them on home) ---- */
+body.pg-home #status .clock, body.pg-home #status .wx { display: none; }
+
+/* ---- home layout: compact hero so devices are visible without scrolling ---- */
+#hero { height: 392px; padding-bottom: 26px; }
+#hero .title { font-size: 80px; }
+#hero .desc { font-size: 29px; margin-top: 10px; }
+#greet, #hero.compact #greet { top: 138px; padding: 20px 30px; min-width: 380px; background: rgba(10, 10, 12, .42); border: 1px solid rgba(255,255,255,.07); }
+#greet .t { font-size: 88px; }
+#greet .d { font-size: 25px; } #greet .h { font-size: 22px; } #greet .wx { font-size: 27px; margin-top: 8px; }
+.row { margin-bottom: 8px; }
+.rowview { padding: 22px var(--pad) 30px; }
+.row > h3 { font-size: 31px; margin-bottom: 0; }
+.tile.dev { --tile-w: 280px; --tile-h: 158px; }
+
+/* ---- selection: smooth spring, siblings recede, light sweep ---- */
+.tile .card { transition: transform .38s var(--spring), box-shadow .3s ease, opacity .3s ease; }
+.track:focus-within .tile:not(:focus) .card { opacity: .78; }
+.tile:focus .card { transform: scale(1.12) translateY(-6px); box-shadow: 0 0 0 4px #fff, 0 30px 60px rgba(0, 0, 0, .65), 0 0 60px -6px var(--c1); }
+.tile .name { transition: color .25s ease, transform .38s var(--spring), opacity .25s; }
+.track:focus-within .tile:not(:focus) .name { opacity: .7; }
+.tile:focus .card .gloss { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+
+/* ---- inner pages: calmer, blurred backdrop (static, animation paused) ---- */
+body:not(.pg-home) #wall .photo, body:not(.pg-home) #wall .art { animation-play-state: paused !important; filter: blur(26px) brightness(.5) saturate(.9); opacity: 1 !important; transform: scale(1.08); }
+body.pg-settings #wall .photo, body.pg-settings #wall .art, body.pg-media #wall .photo, body.pg-media #wall .art { filter: blur(40px) brightness(.34) saturate(.8); }
+body:not(.pg-home) #wall .layer { opacity: .5; }
+
+/* ---- surfaces: more opaque, unified radius and focus ---- */
+.li, .scard, .stat, .cct { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.fitem .th { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.chip, .btn { border-radius: 16px; background: var(--surface2); border: 1px solid var(--line); }
+.chip.on { background: rgba(var(--accent-rgb), .22); border-color: rgba(var(--accent-rgb), .6); color: #fff; }
+.li:focus, .cct:focus, .chip:focus, .btn:focus, .search.f:focus { background: #f5f5f7; color: #000; border-color: #fff; transform: scale(1.02); box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+.scard:focus { background: var(--surface2); border-color: #fff; box-shadow: 0 0 0 3px #fff, 0 24px 50px rgba(0, 0, 0, .55); transform: scale(1.03); }
+.fitem:focus .th { box-shadow: 0 0 0 4px #fff, 0 24px 44px rgba(0, 0, 0, .6); }
+.li .ic { color: var(--accent); }
+.split .nav .li.sel:not(:focus) { background: rgba(var(--accent-rgb), .18); border-color: rgba(var(--accent-rgb), .55); }
+#cc, #dlg { background: rgba(16, 16, 19, .97); }
+
+/* ---- nothing clipped at the bottom, hints on their own band ---- */
+.scroller { padding-bottom: 200px; }
+#hints { bottom: 0; inset-inline: 0; padding: 26px var(--pad) 30px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.92) 45%); }
+
+/* ---- control center: 3 columns, wider, clearer grouping ---- */
+#cc { width: 820px; padding: 40px 38px; }
+.ccgrid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cct { min-height: 130px; padding: 20px 22px; }
+.cct.wide { grid-column: span 3; }
+.cct b { font-size: 24px; }
+
+/* ---- wallpaper picker: preview, clear selection, visible scrolling ---- */
+.wpgrid { grid-template-columns: repeat(4, 1fr); max-height: 600px; padding: 8px 8px 60px; -webkit-mask-image: linear-gradient(180deg, #000 85%, transparent); }
+.wp { border: 3px solid transparent; }
+.wp.on { border-color: var(--accent); }
+.wp.on::before { content: '✓'; top: 10px; inset-inline-end: 12px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #000; display: flex; align-items: center; justify-content: center; font-size: 24px; text-shadow: none; font-weight: 700; }
+.wp span { font-size: 21px; font-weight: 500; }
+.wp small { display: block; font-size: 15px; opacity: .7; font-weight: 400; }
+.wpfoot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 20px; margin-top: 14px; min-height: 30px; }
+.wpfoot .more { color: var(--accent); }
+body.wp-preview #dlg { opacity: .0; }
+body.wp-preview #scrim { opacity: 0; }
+
+/* ---- media home ---- */
+.mrow { margin-bottom: 12px; }
+.mtile .card { background: #111 center / cover; }
+.mtile .card .prog2 { position: absolute; bottom: 0; inset-inline-start: 0; height: 6px; background: var(--accent); border-radius: 0 3px 3px 0; }
+.mtile .card .kind { position: absolute; top: 12px; inset-inline-start: 14px; font-size: 18px; padding: 3px 12px; border-radius: 999px; background: rgba(0,0,0,.6); }
+.mtile .card .playic { font-size: 54px; color: rgba(255,255,255,.92); text-shadow: 0 4px 20px rgba(0,0,0,.6); }

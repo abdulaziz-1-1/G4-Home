@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.g4dev.service
+Exec=/bin/sh /media/developer/apps/usr/palm/services/com.g4dev.service/run-direct.sh
+Type=dynamic

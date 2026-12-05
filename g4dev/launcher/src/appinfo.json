@@ -1,0 +1,23 @@
+{
+  "id": "com.g4dev.home",
+  "version": "2.1.1",
+  "vendor": "G4Dev",
+  "title": "G4 Home",
+  "icon": "icon.svg",
+  "largeIcon": "icon.svg",
+  "main": "index.html",
+  "iconColor": "#d4af37",
+  "type": "web",
+  "appDescription": "G4 Home — واجهة تلفزيون متقدمة",
+  "appCategory": [
+    "home"
+  ],
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true,
+  "checkUpdateOnLaunch": false,
+  "noSplashOnLaunch": true,
+  "closeOnBackground": false,
+  "resolution": "1920x1080",
+  "transparent": false,
+  "bgColor": "#000000"
+}

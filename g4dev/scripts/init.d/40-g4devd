@@ -1,0 +1,21 @@
+#!/bin/sh
+# G4 boot hook (non-blocking). v1: the backend service (root) does all privileged work itself;
+# the old spool dispatcher loop is retired. This hook repairs the LS2 registration if it was lost
+# and makes sure the backend is running.
+R=/var/lib/webosbrew/g4dev/reg
+D=/var/luna-service2-dev
+changed=0
+if [ -d "$R" ]; then
+  for sub in services.d roles.d api-permissions.d client-permissions.d manifests.d; do
+    for f in "$R/$sub"/*; do
+      [ -f "$f" ] || continue
+      t="$D/$sub/$(basename "$f")"
+      if ! cmp -s "$f" "$t"; then mkdir -p "$D/$sub"; cp "$f" "$t"; changed=1; fi
+    done
+  done
+fi
+(
+  [ $changed = 1 ] && ls-control scan-services >/dev/null 2>&1 && sleep 2
+  luna-send -n 1 -w 10000 luna://com.g4dev.service/ping '{}' >/dev/null 2>&1
+) </dev/null >/dev/null 2>&1 &
+exit 0
