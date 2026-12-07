@@ -1,17 +1,17 @@
-# Privacy and network use
+# Privacy
 
-G4 Home stores its configuration, family profiles, phone uploads, wallpaper cache and pairing token on the television. It does not require signing in to a developer-operated account. Removing the application normally keeps the G4 Home data directory; purging it is a separate destructive action.
+## Local data
 
-## Network services
+Settings, profiles, phone uploads, wallpapers and the pairing token are stored on the TV under `/media/developer/g4data`. Normal uninstall keeps this directory; `--purge` deletes it.
 
-The phone companion is an HTTP service for the local home network. Its URL and QR code contain a bearer token. A person who has that token can use authorized companion controls. Do not share the token, forward its port through a router, expose it to the public internet, or use the companion on an untrusted network. HTTP does not provide transport encryption. Treat the television's existing root access as privileged.
+Diagnostics are stored locally. Remove personal data before attaching logs or screenshots to an issue.
 
-## External providers
+## Phone companion
 
-The weather feature queries Open-Meteo using the configured city's coordinates. The app catalog contacts its listed catalog providers. Wallpaper collections and daily nature images contact their respective providers; files are cached locally. These services may receive network information as part of normal requests, and their own terms apply.
+The companion uses HTTP on the local network. Its pairing URL contains a bearer token that grants access to companion controls. Keep the URL private, use a trusted LAN and leave the port closed to the internet.
 
-The privacy controls can reduce selected LG advertising, recognition or telemetry activity. They are not a guarantee that all network activity or third-party tracking is disabled. Check the LG system settings and application privacy preferences independently.
+## External services
 
-## Sharing diagnostics
+Weather requests go to Open-Meteo using the configured city's coordinates. App catalogs and wallpaper downloads contact their respective providers. Downloaded files are cached on the TV.
 
-Do not share pairing URLs, SSH keys, account details, network identifiers, family names, media, or full unredacted logs. Use a test file and generic screenshots for reproducible bug reports.
+Privacy controls affect selected LG services. Streaming applications and external providers retain their own network behavior and privacy settings.

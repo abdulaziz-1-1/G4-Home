@@ -1,59 +1,49 @@
-# Installation, updates and recovery
+# Installation and recovery
 
-## Before installing
+## Requirements
 
-This project does not root a television. It requires an already-rooted LG webOS television with Homebrew Channel, a working root SSH connection using your own key, Node.js 12 or newer and at least 100 MB free in the developer storage. The interface targets a WebAppMgr Chromium engine of at least 111; the tested device used Chromium 132.
+G4 Home requires an already-rooted TV with Homebrew Channel, root SSH access, Node.js 12+ and 100 MB of free developer storage. See [compatibility](COMPATIBILITY.md) for tested hardware.
 
-Only OLED77G46LA with firmware 43.21.96 and SDK 11.2.0 has original hardware test evidence. See [compatibility](COMPATIBILITY.md). Do not install on another device simply because it runs webOS.
+Back up your settings and media, and confirm that SSH and stock LG Home are available before installing. Install while the TV is unused.
 
-Make a separate backup of settings and any important media. Confirm you know how to access stock LG Home and SSH before changing the default Home application. Do not run the installer while someone is watching TV.
+## Download and verify
 
-## Obtain and verify the bundle
+Get `g4home-2.2.0.tar.gz` and `SHA256SUMS` from the same [release](https://github.com/abdulaziz-1-1/G4-Home/releases). Keep them in the same directory. The standalone IPK contains only the launcher.
 
-Use the full g4home-2.1.1.tar.gz bundle and SHA256SUMS from the same trusted release, or build them as described in [BUILD.md](BUILD.md). Keep SHA256SUMS beside the archive. The IPK by itself contains the launcher only.
-
-The computer-side installer requires Python 3 and the OpenSSH client (ssh and scp). Verify the identity of the TV's SSH server before accepting a new host key. Never share or upload your private key.
+The computer-side installer uses Python 3, SSH and SCP. It verifies the bundle against the manifest before transferring it.
 
 ## Compatibility check
 
-Replace the example TV address and private-key path below with your own.
+Replace the example address and key path:
 
 ```sh
-python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.1.1.tar.gz --check
+python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.0.tar.gz --check
 ```
 
-The check transfers and extracts temporary installation files, then runs only the compatibility probe. It does not install the application or change the Home selection. A reported warning or exit status 2 means the hardware/firmware has not been verified. Hard failures also stop installation. Do not override warnings for ordinary use.
+This extracts temporary files and runs the compatibility probe without installing or changing the Home selection. Exit status 2 indicates an unresolved compatibility warning.
 
 ## Install or update
 
 ```sh
-python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.1.1.tar.gz
+python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.0.tar.gz
 ```
 
-To explicitly select G4 Home as the system Home app, add the --set-home option. The installer backs up an existing G4 Home installation before updating it in place. It keeps the existing app data directory and per-device phone token.
+Add `--set-home` to select G4 Home as the system Home app. Updates back up the existing installation and preserve `/media/developer/g4data`, including settings and the phone-pairing token.
 
-After installation, launch G4 Home and confirm the app, service and remote navigation work before changing any additional settings. Then scan the pairing QR from Settings → Remote & Phone. Keep the code private.
+Launch G4 Home and check Home/Back, remote navigation, apps, HDMI and audio. Pair a phone from Settings → Remote & Phone. Keep the pairing URL private.
 
-## Updates
+## Recovery
 
-Build or download the next compatible full bundle, verify it, rerun the compatibility check and repeat installation. Keep a copy of your previous known-good bundle. A backup of the previous G4 Home installation is created before an in-place update, but this is not a complete television backup.
+Use the LG Home action to open stock Home, or Settings → Advanced → System to restore it as the default.
 
-## Restore or remove
+To restore a saved installation, run `restore-stable.sh` with the snapshot name reported by your installer. Historical development snapshots are not included in a fresh installation.
 
-To visit the stock Home temporarily, use the LG Home option in G4 Home. To permanently restore the stock interface, use Settings → Advanced → System.
-
-For a saved G4 Home snapshot, run the installed restore-stable.sh with the actual snapshot directory name shown by the installer. A fresh installation does not automatically contain the historical stable-v1.0 snapshot from the development television.
-
-To remove G4 Home and its backend, run the installed uninstall.sh as root:
+To uninstall:
 
 ```sh
 sh /var/lib/webosbrew/g4dev/uninstall.sh
 ```
 
-The normal removal retains the G4 Home data directory. The optional --purge flag permanently removes its settings, uploads and wallpaper data; use it only after backing up anything you want to keep. Removal re-enables Live Plus; review your preference in LG settings afterwards. It does not remove Homebrew Channel or undo the television's root setup.
+Uninstall keeps the data directory. The optional `--purge` flag deletes settings, uploads and wallpapers. Removal also re-enables Live Plus; review that preference afterwards.
 
-A rollback can fail on unsupported firmware. If the interface does not load, use your existing SSH access and the removal/restore scripts. Do not factory-reset or change firmware just to recover G4 Home.
-
-## First-use checks
-
-Test Home and Back, opening an ordinary app, stock Home return, the LG Content Store, the phone companion, audio and HDMI. Enable privacy and automation settings individually after these checks. See [TESTING.md](TESTING.md).
+Keep your previous bundle and SSH access available for recovery. See [TESTING.md](TESTING.md) for the installation and update checks.

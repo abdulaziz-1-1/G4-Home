@@ -1,34 +1,41 @@
 # Testing
 
-## Original v2.0.0 evidence
+## Local checks
 
-The following is the recorded test evidence from the original OLED77G46LA development device (firmware 43.21.96). These results do not certify another model or the repackaged community edition.
+```sh
+node tools/qa/preload_boot_sim.js
+node --test tools/qa/launcher.test.cjs
+python tools/build_release.py 2.2.0
+python tools/verify_release.py dist
+```
 
-| Test | Recorded result |
+The preload test uses a virtual clock and a stubbed LG service. Launcher tests use synthetic app lists and browser events. Neither test contacts a TV.
+
+## Hardware evidence
+
+The application was tested on an LG OLED77G46LA, firmware 43.21.96, SDK 11.2.0.
+
+| Check | Recorded result |
 | --- | --- |
-| Home from another app | Passed; approximately 0.8–0.9 seconds to visibility |
-| Quick Settings and app exit | Passed after correction; direct return to launcher |
-| Magic Remote and favorite reordering | Passed |
-| Phone companion, text input, sending files and playback | Passed |
-| Store install, open and removal | Passed with 2048 |
-| LG Content Store with privacy controls | Loaded |
-| Media playback | JPEG, H.264 1080p with SRT, HEVC 4K MKV and MOV tested |
-| In-place installer update | 1.5 to 2.0.0 completed, pairing token retained |
-| Physical USB drive | Pending |
-| Scheduled power-off and night volume cap at their scheduled time | Pending |
+| Home, remote, pointer, settings and favorites | Passed on 2.2.0 |
+| Standby/wake cycles | Six passed |
+| Full reboot | G4 appeared automatically; settings and favorites retained |
+| Preload policy after reboot | Matched the configured effective state |
+| Exact 60-second sync timing on hardware | Not observed; covered by local simulation |
+| Rollback to 2.1.1 and upgrade to 2.2.0 | Passed |
 
-Recorded comparison on the original device: background app memory 310 MB to 177 MB under a comparable foreground workload; launcher renderer approximately 68 MB to 49–51 MB after visual optimization. These are device-specific observations, not guaranteed savings.
+Six app returns were measured on each version, using YouTube, Netflix and Shahid twice. Median work after return was 554 ms on 2.1.1 and 298 ms on 2.2.0; the first-frame median remained 55 ms on both. A short pause remains. These figures describe one device and workload.
 
-## Community release checklist
+These results cover the application build used on the development TV. The community installer and its release artifacts still need their own hardware acceptance.
 
-- [ ] Source tree and package verification completed locally.
-- [ ] Compatibility check passes on a listed test device.
-- [ ] Full bundle installs and backend responds.
-- [ ] Existing settings survive update.
-- [ ] Stock Home, Home/Back and Magic Remote work.
-- [ ] Phone pairing, typing, media and screenshots work with test data.
-- [ ] Catalog install/removal and LG Store work.
-- [ ] USB and scheduled features tested where equipment/time permits.
-- [ ] Restore and uninstall verified without deleting unrelated data.
+## Community package acceptance
 
-A new check is only marked passed after it is performed. For a bug report, record the exact build, model, firmware, steps and result. Share only redacted logs and nonpersonal screenshots.
+On a supported test device, verify:
+
+- Compatibility probe, clean install and in-place update.
+- Service startup, saved settings and phone pairing.
+- Home/Back, pointer, HDMI, catalog and media.
+- Standby/wake and a full reboot.
+- Stock Home return, rollback and uninstall.
+
+Physical USB media, scheduled controls and other models remain untested. Record the version, model, firmware, steps and results in compatibility reports.

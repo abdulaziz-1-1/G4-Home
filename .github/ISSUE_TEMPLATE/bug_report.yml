@@ -36,11 +36,5 @@ body:
   - type: textarea
     id: evidence
     attributes:
-      label: Redacted logs or nonpersonal screenshots (optional)
-  - type: checkboxes
-    id: privacy
-    attributes:
-      label: Privacy
-      options:
-        - label: I removed tokens, keys, personal media and network identifiers from all attachments.
-          required: true
+      label: Logs or screenshots (optional)
+      description: Remove tokens and personal data before attaching files.

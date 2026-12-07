@@ -1,30 +1,22 @@
-# Build from source
+# Build
 
-The project uses HTML, CSS and JavaScript for the launcher, Node.js for the TV service and Python's standard library for packaging. No package download or paid build service is needed for the release build.
+Requirements: Python 3 for packaging and Node.js 18+ for local tests. Packaging uses Python's standard library and requires no package downloads.
 
-## Local release build
-
-From the root of a clean checkout, with Python 3 installed:
+From the repository root:
 
 ```sh
-python tools/build_release.py 2.1.1
+node tools/qa/preload_boot_sim.js
+node --test tools/qa/launcher.test.cjs
+python tools/build_release.py 2.2.0
 python tools/verify_release.py dist
 ```
 
-Outputs in dist/:
+The build writes:
 
-- g4home-2.1.1.tar.gz — complete installer bundle.
-- com.g4dev.home_2.1.1_all.ipk — launcher package.
-- SHA256SUMS — integrity manifest for both packages.
+- `dist/g4home-2.2.0.tar.gz`: full installer bundle.
+- `dist/com.g4dev.home_2.2.0_all.ipk`: launcher package.
+- `dist/SHA256SUMS`: hashes for both artifacts.
 
-The builder copies the project notices into the full bundle and the app package, including the bundled font license. The verifier checks hashes, archive layout, required files, the embedded IPK and license notices. Passing archive checks is not a television compatibility or runtime test.
+License notices are included in the bundle and IPK. The verifier checks hashes, archive paths, required files and the embedded IPK.
 
-## Development
-
-Use the source directories listed in [ARCHITECTURE.md](ARCHITECTURE.md). Preserve compatibility with the target WebAppMgr and Node versions. Keep runtime changes small; do not require a new dependency when the existing platform provides the functionality.
-
-Use LF endings for shell scripts. Update the version consistently in appinfo.json, service.js and CHANGELOG.md when changing the application version. Build and verify locally before attempting an installation.
-
-## Release acceptance
-
-Check the generated archive, then use the compatibility-only installer on a supported test device. Test an update and an explicit stock Home return, and verify that media and settings survive. Capture demonstration screenshots only with nonpersonal sample data. Do not publish a build as hardware-tested when only a local build or browser preview has been performed.
+Archive verification does not test the installer or TV runtime. The hardware checks are listed in [TESTING.md](TESTING.md).

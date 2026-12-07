@@ -14,7 +14,7 @@ function emitHook(kind, v) { hooks[kind].forEach((f) => { try { f(v); } catch (e
 // SAM's last_input_handler can bring up the stock LG Home (e.g. when an overlay closes and no
 // card is visible). While G4 is the home app, anything that shows LG Home without the user
 // asking for it is redirected back to G4. Rate-limited so it can never loop.
-// Power (2.1.1, ISSUES #49): G4 is never launched while the TV powers off. A remote power-off hides
+// G4 is never launched while the TV powers off. A remote power-off hides
 // the front card ~0.3 s before tvpowerd reports "Active Standby"; a launch in that gap gives G4 a
 // window that is never activated (webOSSystem.activate() has no effect) and every later Home press
 // lands on it: black screen. Launches need a settled "Active" state, and a G4 window that does not

@@ -1,9 +1,9 @@
 /* G4 diagnostics client — silent and local. Loaded before every other script so it sees all errors.
    Sends small batches to the service on loopback (POST /api/diag, no token needed), which aggregates them into a bounded
-   ring log (docs/DIAGNOSTICS.md). Never records text the family typed, titles, file names or URLs with queries. */
+   ring log. Never records typed text, titles, file names or URLs with queries. */
 (function () {
   'use strict';
-  var API = 'http://127.0.0.1:8765', VER = '2.1.1', T0 = Date.now();
+  var API = 'http://127.0.0.1:8765', VER = '2.2.0', T0 = Date.now();
   var q = [], seen = {}, flushT = null, svcUp = false, bootFails = 0, bootSent = false;
   var lat = [], st = { keys: 0, keyMax: 0, longTasks: 0, longMax: 0 }, warned = {};
 
@@ -98,6 +98,7 @@
       list.getEntries().forEach(function (en) {
         var d = Math.round(en.duration); st.longTasks++; if (d > st.longMax) st.longMax = d;
         var pg = window.G4 && G4.current ? G4.current() : '?';
+        if (res && en.startTime >= res.at && en.startTime - res.at < 3000) { res.long += d; if (d > res.max) res.max = d; }
         if (d >= 2000) rec('hang', 'high', 'main thread blocked for ' + (Math.round(d / 100) / 10) + ' s on ' + pg, { ms: d });
         else if (d >= 400 && Date.now() - T0 > 20000) rec('long-task', 'low', 'long task on ' + pg, { ms: d });
       });
@@ -105,6 +106,7 @@
   } catch (e) {}
   document.addEventListener('keydown', function (e) {
     var t0 = e.timeStamp || performance.now(), code = e.keyCode;
+    if (code === 1536 || code === 1537) return; // Magic Remote pointer shown/hidden: not a key press (not measured, still delivered)
     st.keys++;
     if (performance.now() < 15000) return; // page still starting (the power key that woke the TV lands here)
     requestAnimationFrame(function () { requestAnimationFrame(function () {
@@ -115,6 +117,22 @@
     }); });
   }, true);
   function pct(p) { if (!lat.length) return null; var s = lat.slice().sort(function (a, b) { return a - b; }); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; }
+
+  // ---------- return to G4 from an app: first frame + long tasks in the next 3 s (2.2, measures the "return pause") ----------
+  var res = null;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || performance.now() < 15000) return;
+    var r = res = { at: performance.now(), long: 0, max: 0, frame: null };
+    requestAnimationFrame(function () { requestAnimationFrame(function () { r.frame = Math.round(performance.now() - r.at); }); });
+    setTimeout(function () {
+      st.resumes = (st.resumes || 0) + 1;
+      var worst = Math.max(r.frame || 0, r.max);
+      if (worst > (st.resumeMax || 0)) st.resumeMax = worst;
+      var emitted = window.G4 && G4.data && G4.data.appsEmitAt && G4.data.appsEmitAt >= Date.now() - 3500;
+      if ((r.frame || 0) >= 250 || r.max >= 400) rec('slow-resume', 'low', 'slow return to G4 Home', { frameMs: r.frame, longMs: r.long, longMax: r.max, rowsRebuilt: !!emitted });
+      if (res === r) res = null;
+    }, 3000);
+  });
 
   // ---------- heartbeat (service detects a frozen page when it stops) ----------
   var hbBoot = true;
@@ -148,7 +166,7 @@
       if (!status && bootGrace()) { bootFails++; return; }
       rec(status ? 'api-fail' : 'net-fail', status >= 500 || status === 403 ? 'medium' : 'low', (status ? 'HTTP ' + status : 'no answer') + ' ' + cleanPath(path) + (err ? ': ' + String(err).slice(0, 120) : ''), { path: cleanPath(path), status: status || 0 });
     },
-    stats: function () { return { keys: st.keys, keyP50: pct(0.5), keyP95: pct(0.95), longTasks: st.longTasks, bootFails: bootFails, svcUp: svcUp, queued: q.length }; },
+    stats: function () { return { keys: st.keys, keyP50: pct(0.5), keyP95: pct(0.95), longTasks: st.longTasks, bootFails: bootFails, svcUp: svcUp, queued: q.length, resumes: st.resumes || 0, resumeMaxMs: st.resumeMax || 0 }; },
     flush: flush
   };
 })();

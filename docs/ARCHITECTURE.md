@@ -22,15 +22,15 @@ flowchart LR
 | g4dev/install | Installation and removal |
 | tools | Computer-side build, verification and installation |
 
-The launcher runs in WebAppMgr. The backend uses existing webOS system services for application management, input and device controls. It runs with elevated privileges; it must only be installed on a trusted, already-rooted device.
+The launcher runs in WebAppMgr. The backend runs as root and uses webOS Luna services for application management, input and device controls.
 
 ## Interfaces and state
 
 The UI uses a loopback HTTP service on port 8765. The phone companion uses port 8766 on the LAN and a per-device bearer token. HTTP is not encrypted. The browser companion is intended for a trusted local network, not exposure to the public internet.
 
-Settings, profile data, the pairing token, uploads and downloaded wallpapers are stored on the TV under /media/developer/g4data. The installer preserves this directory on an update. Never put it into a source archive, support attachment or repository.
+Settings, profiles, the pairing token, uploads and downloaded wallpapers are stored under /media/developer/g4data. The installer preserves this directory on updates.
 
-External catalog, weather and wallpaper providers are contacted when their functions are used. No proprietary VPN client or rooting payload is part of this distribution.
+Catalog, weather and wallpaper features contact their external providers when used.
 
 ## Boot and recovery
 

@@ -267,7 +267,7 @@
     var l = list();
     G4.api('/api/sys/info').then(function (r) {
       G4.data.sysinfo = r;
-      [['tv', t('model'), r.model], ['cpu', t('firmware'), r.firmware + ' • webOS ' + (r.product || '') + ' • SDK ' + r.sdk], ['ethernet', t('ip'), r.ip], ['home', 'G4 Home', '2.1.1'], ['sliders', t('service'), r.service + ' • Node ' + r.node]].forEach(function (x) {
+      [['tv', t('model'), r.model], ['cpu', t('firmware'), r.firmware + ' • webOS ' + (r.product || '') + ' • SDK ' + r.sdk], ['ethernet', t('ip'), r.ip], ['home', 'G4 Home', '2.2.0'], ['sliders', t('service'), r.service + ' • Node ' + r.node]].forEach(function (x) {
         l.appendChild(li(x[0], x[1], '', G4.esc(x[2] || '')));
       });
     });
@@ -299,7 +299,7 @@
   G4.pages.settings = {
     init: function () {
       el = $('#p-settings');
-      el.innerHTML = '<div class="scroller"><div class="ph"><div class="ptitle"></div><div class="psub">G4 Home 2.1</div></div><div class="split"><div class="nav list"></div><div class="panel vscroll"></div></div></div>';
+      el.innerHTML = '<div class="scroller"><div class="ph"><div class="ptitle"></div><div class="psub">G4 Home 2.2</div></div><div class="split"><div class="nav list"></div><div class="panel vscroll"></div></div></div>';
       nav = el.querySelector('.nav'); panel = el.querySelector('.panel');
       nav.dataset.row = 'snav';
       renderNav(); renderPanel();

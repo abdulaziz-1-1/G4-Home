@@ -1,80 +1,52 @@
-<p align="center"><img src="g4dev/launcher/src/icon.svg" width="100" alt="G4 Home logo"></p>
+<p align="center"><img src="g4dev/launcher/src/icon.svg" width="96" alt="G4 Home"></p>
 
-<h1 align="center">LG TV · G4 Home</h1>
+# G4 Home
 
-<p align="center">A local-first home experience for compatible LG webOS televisions.</p>
-<p align="center">
-  <a href="README.ar.md">العربية</a> ·
-  <a href="https://github.com/abdulaziz-1-1/G4-Home/releases/tag/v2.1.1">Downloads</a> ·
-  <a href="docs/INSTALL.md">Installation</a> ·
-  <a href="docs/COMPATIBILITY.md">Compatibility</a> ·
-  <a href="docs/BUILD.md">Build from source</a>
-</p>
+A custom home screen for LG webOS TVs, with Arabic and English support.
 
-**G4 Home** brings a remote-friendly launcher, a phone companion, media playback, family profiles and system controls together in one interface. Arabic (RTL) and English are supported. The stock LG interface remains available.
-
-G4 Home 2.1.1 includes the wake-from-standby black-screen fix, the original app icons, and local diagnostics. The original build was tested on the OLED G4 listed below. This community package has been checked locally and is awaiting an on-device acceptance test.
+[العربية](README.ar.md) · [Downloads](https://github.com/abdulaziz-1-1/G4-Home/releases) · [Installation](docs/INSTALL.md)
 
 ## Features
 
-| Area | What is included |
-| --- | --- |
-| Home | Favorites, recent apps, connected HDMI devices, quick controls, clock, weather and next prayer |
-| Appearance | App-aware color, static and animated themes, credited wallpaper collections, personal photos |
-| Navigation | Direction keys, Magic Remote pointer and wheel, long-press options, favorite reordering |
-| Media | Phone uploads, local media browser, resume position, photo slideshow, supported video and subtitle playback |
-| Phone companion | Browser-based remote, touchpad, text input, send files or links, screen snapshots |
-| Family | Optional profiles, separate favorites and appearance, child-app allowlist and volume cap |
-| Homebrew catalog | Browse, install, update and remove packages; local IPK support |
-| Automation | Per-app picture and sound profiles, prayer-time display, scheduled power-off and night volume cap |
-| Privacy and performance | Configurable ad/tracking controls, preload management, memory and system information |
+- Favorites, recent apps and connected HDMI devices.
+- Remote navigation, Magic Remote pointer and a phone companion.
+- Wallpapers, optional family profiles and app-specific picture and sound settings.
+- Media playback, subtitles, resume positions and phone uploads.
+- Homebrew app catalog, preload controls and local diagnostics.
 
-Features depend on the device and installed apps. Family controls are convenience features, not a substitute for device-level parental controls.
+Version 2.2.0 adds a neutral focus frame, clearer labels and fewer row rebuilds when returning from apps. See the [changelog](CHANGELOG.md).
 
-## Compatibility
+## Requirements
 
-| Device | Firmware / SDK | Status |
-| --- | --- | --- |
-| LG OLED G4 OLED77G46LA | 43.21.96 / 11.2.0 | Original v2.1.1 tested |
-| Other G4 variants or firmware versions | Any | Not yet verified |
-| Other LG webOS series | Any | Not yet verified |
+- A rooted LG webOS TV with Homebrew Channel and root SSH access.
+- Node.js 12+ and WebAppMgr with Chromium 111+.
+- At least 100 MB of free developer storage.
 
-**Requires an already-rooted TV with Homebrew Channel and working root SSH.** This project does not provide rooting software. Do not install it on an unsupported device merely because it has webOS.
+The application has been tested on **LG OLED77G46LA**, firmware **43.21.96**, SDK **11.2.0**. The community package remains a **preview** pending its own installation and recovery tests. Other models and firmware versions are untested. See [compatibility](docs/COMPATIBILITY.md).
 
-See the [compatibility matrix](docs/COMPATIBILITY.md) and [installation guide](docs/INSTALL.md) before downloading.
+## Installation
 
-## Get started
+Download the full `g4home-2.2.0.tar.gz` bundle and `SHA256SUMS` from [Releases](https://github.com/abdulaziz-1-1/G4-Home/releases), then follow the [installation guide](docs/INSTALL.md).
 
-1. Read the requirements and backup guidance in [Installation](docs/INSTALL.md).
-2. Obtain the full release bundle and its SHA-256 manifest from a trusted release, or [build them locally](docs/BUILD.md).
-3. Run the installer with the compatibility-only option first. Do not override warnings on an unverified model.
-4. Install only after the checks pass. Making G4 Home the default Home app is an explicit option.
-5. Open Settings → Remote & Phone to pair a phone on the same trusted home network.
+The standalone IPK contains the launcher only. The full bundle includes the service, installer and recovery scripts. Keep the phone companion on a trusted local network.
 
-The standalone IPK contains the launcher; it is **not** the complete installation. The full bundle supplies the backend and registration files.
+## Development
+
+The UI uses plain JavaScript and CSS; the service uses Node.js. Local tests require Node.js 18+. Packaging uses Python's standard library.
+
+```sh
+node tools/qa/preload_boot_sim.js
+node --test tools/qa/launcher.test.cjs
+python tools/build_release.py 2.2.0
+python tools/verify_release.py dist
+```
+
+[Architecture](docs/ARCHITECTURE.md) · [Build](docs/BUILD.md) · [Testing](docs/TESTING.md) · [Contributing](CONTRIBUTING.md)
 
 ## Documentation
 
-| Guide | Description |
-| --- | --- |
-| [Installation & recovery](docs/INSTALL.md) | Requirements, checks, installation, update and removal |
-| [User guide](docs/USER-GUIDE.md) | Everyday operation, media, profiles and customization |
-| [Compatibility](docs/COMPATIBILITY.md) | Verified hardware, constraints and untested functions |
-| [Architecture](docs/ARCHITECTURE.md) | Components, data, networking and boot integration |
-| [Build](docs/BUILD.md) | Local package build and integrity verification |
-| [Testing](docs/TESTING.md) | Original test results and release acceptance checklist |
-| [Privacy](docs/PRIVACY.md) | Local data, external services and LAN restrictions |
-| [Changelog](CHANGELOG.md) | Release history |
-| [Contributing](CONTRIBUTING.md) | Issues, patches and hardware testing |
-
-## Scope of this distribution
-
-The community edition includes the launcher, service, installation and recovery tools, source and documentation. Personal device captures, private development history, credentials, rooting payloads and the separate VPN project are not included. This is an independent community project, not an LG product.
+[User guide](docs/USER-GUIDE.md) · [Privacy](docs/PRIVACY.md) · [Security](SECURITY.md)
 
 ## License
 
-Copyright © 2026 [abdulaziz-1-1](https://github.com/abdulaziz-1-1).
-
-The original project is available under the [PolyForm Noncommercial License 1.0.0](LICENSE), to the extent of the rights held by the project owner. Permitted noncommercial use, changes and redistribution must preserve the required notice. Commercial uses not permitted by the license require separate permission.
-
-Third-party components retain their own terms: [THIRD-PARTY.md](THIRD-PARTY.md) and [NOTICE.md](NOTICE.md). This is a source-available project, not an OSI-approved open-source license.
+[PolyForm Noncommercial 1.0.0](LICENSE). Third-party notices are listed in [THIRD-PARTY.md](THIRD-PARTY.md) and [NOTICE.md](NOTICE.md).

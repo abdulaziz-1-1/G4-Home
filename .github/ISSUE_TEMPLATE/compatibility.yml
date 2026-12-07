@@ -23,8 +23,8 @@ body:
   - type: textarea
     id: check
     attributes:
-      label: Compatibility check result (redacted)
-      description: Do not override warnings just to produce a report.
+      label: Compatibility check result
+      description: Remove tokens and device identifiers from the output.
     validations:
       required: true
   - type: textarea
@@ -32,10 +32,3 @@ body:
     attributes:
       label: Tested functions
       description: List pass, fail or not tested for installation, Home, remote, store, media and recovery.
-  - type: checkboxes
-    id: privacy
-    attributes:
-      label: Privacy
-      options:
-        - label: I removed device identifiers, pairing tokens and personal information.
-          required: true

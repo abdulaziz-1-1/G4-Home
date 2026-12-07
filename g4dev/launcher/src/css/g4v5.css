@@ -1,0 +1,25 @@
+/* Focus, clock and row-edge styles. Loaded after g4v4.css. */
+
+/* Separate the focus ring from light icons with an opaque dark gap. */
+:root { --ring: 0 0 0 4px rgba(8, 8, 10, .95), 0 0 0 8px rgba(255, 255, 255, .97); }
+.tile.app:focus .card, .tile.qa:focus .card { transform: scale(1.06) translateY(-4px); box-shadow: var(--ring), 0 18px 40px rgba(0, 0, 0, .55); }
+.tile.dev:focus .card { transform: scale(1.04) translateY(-4px); box-shadow: var(--ring), 0 18px 40px rgba(0, 0, 0, .55); }
+.tile.app:focus .name, .tile.qa:focus .name { transform: translateY(8px); }
+
+/* app names stay readable on bright wallpapers */
+.tile .name { color: rgba(245, 245, 247, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .8), 0 0 14px rgba(0, 0, 0, .55); }
+.track:focus-within .tile:not(:focus) .name { opacity: .92; }
+.tile:focus .name { color: #fff; }
+
+/* Keep the clock above the favorites row. */
+#greet, #hero.compact #greet { top: 94px; }
+#greet .t .ap { font-size: 30px; font-weight: 400; letter-spacing: 0; margin-inline-start: 12px; color: rgba(245, 245, 247, .8); }
+
+/* Fade overflow inside the safe margin; 84 px keeps enlarged focus rings visible. */
+[dir=rtl] .rowview { -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 56px, #000 84px, #000 calc(100% - 84px), transparent calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, transparent 56px, #000 84px, #000 calc(100% - 84px), transparent calc(100% - 56px), transparent 100%); }
+[dir=ltr] .rowview { -webkit-mask-image: linear-gradient(to left, transparent 0, transparent 56px, #000 84px, #000 calc(100% - 84px), transparent calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, transparent 56px, #000 84px, #000 calc(100% - 84px), transparent calc(100% - 56px), transparent 100%); }
+
+/* Keep small HDMI device logos sharp. */
+.tile.app .card img.brandlogo { width: 50%; height: 50%; object-fit: contain; border-radius: 18%; }

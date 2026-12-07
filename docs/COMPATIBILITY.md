@@ -1,33 +1,28 @@
 # Compatibility
 
-## Hardware evidence
+## Tested hardware
 
-| Model | Firmware | SDK | Original release | Community package |
+| Model | Firmware | SDK | Application | Community installer |
 | --- | --- | --- | --- | --- |
-| LG OLED77G46LA (G4, 77-inch) | 43.21.96 | 11.2.0 | Original v2.1.1 installed and tested | Packaging and compatibility changes not yet tested on hardware |
-| Other regional G4 variants | Any | Any | Not verified | Not verified |
-| Other LG OLED, QNED, NanoCell or UHD models | Any | Any | Not verified | Not verified |
-
-The fact that a television runs webOS does not establish compatibility. Regional variants, firmware changes, system services, permissions and available resources can differ.
+| LG OLED77G46LA | 43.21.96 | 11.2.0 | 2.2.0 tested | Hardware test pending |
+| Other G4 variants | Any | Any | Untested | Untested |
+| Other LG webOS models | Any | Any | Untested | Untested |
 
 ## Requirements
 
-- Existing Homebrew Channel, root SSH access and writable developer storage.
-- Node.js 12+ and a sufficiently recent WebAppMgr engine; Chromium 111+ is the visual target.
-- At least 100 MB free for the software. Personal media and downloaded backgrounds require additional storage.
+- Homebrew Channel, root SSH and writable developer storage.
+- Node.js 12+ and WebAppMgr with Chromium 111+.
+- At least 100 MB free, plus space for media and downloaded wallpapers.
 
-The installer reports the model, SDK, firmware and runtime requirements. Unknown or mismatched versions generate warnings. The normal installation path must not be used when warnings remain unresolved.
+The installer checks the model, firmware, SDK and runtimes. Warnings return exit status 2; resolve them before installing.
 
-## Feature limits
+## Known limits
 
-- USB detection, browsing and playback on a real USB drive were not part of the completed acceptance run.
-- Daily scheduled power-off and the night-time volume limit need real-time confirmation.
-- The interface is rendered at 1920×1080 on the tested television; compatible video can use the TV's hardware decoder at higher resolution.
-- Media format support depends on the TV decoder and file encoding.
-- The phone companion uses HTTP on a trusted LAN, not an internet-accessible remote service.
-- Third-party applications, catalog entries and downloaded artwork may change independently.
-- The project does not replace the LG picture/audio pipeline, provide VPN software, root a device or claim certification by LG.
+- Physical USB playback and scheduled power-off/night-volume behavior still need hardware confirmation.
+- A short pause can remain after returning from an app.
+- WebAppMgr may discard the background Home page, requiring a full reload.
+- Fast tab navigation can let the Media page take focus after its data loads.
+- The UI renders at 1920×1080. Media format and resolution support depend on the TV decoder.
+- App catalogs, streaming apps and wallpaper providers can change independently.
 
-## Report a tested device
-
-Use the compatibility issue form and include model, firmware, SDK, Node version, the check output (redacted) and results for Home, remote, store, media and recovery. Do not attach tokens, SSH keys, screenshots of family data or full unredacted system logs.
+For a compatibility report, include the model, firmware, SDK, Node version and results for Home/Back, remote, media and recovery. Remove tokens and personal data from attachments.

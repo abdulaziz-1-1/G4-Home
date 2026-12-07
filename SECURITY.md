@@ -1,7 +1,7 @@
-# Security reports
+# Security
 
-G4 Home runs on a rooted television and includes a privileged local service. Use it on a trusted local network. Do not forward its companion port or publish pairing URLs.
+The backend runs with root privileges. The phone companion uses HTTP and a per-device bearer token; keep it on a trusted LAN and keep its pairing URL private.
 
-Report potential vulnerabilities privately through GitHub's private vulnerability reporting feature if it is available for this repository. Otherwise contact the maintainer through an available private channel on GitHub before sharing sensitive details. Include the version, impact and a minimal description; avoid posting usable credentials or private device information.
+Report vulnerabilities through the repository's Security tab. If private reporting is unavailable, open an issue asking for a private contact method without including exploit details, credentials or device data.
 
-Do not test another person's television without explicit authorization. The project does not provide a guarantee of security or support for unverified hardware.
+Include the affected version, impact and a minimal reproduction.

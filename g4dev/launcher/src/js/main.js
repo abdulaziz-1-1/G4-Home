@@ -8,13 +8,18 @@
   var current = 'home';
 
   // ---------- apps cache ----------
+  // Keep rows when the list is unchanged. Explicit refreshes retry icons after service startup.
+  var appsSig = null;
   G4.loadApps = function (refresh) {
     return G4.api('/api/apps' + (refresh ? '?refresh=1' : '')).then(function (r) {
       if (r && r.apps) {
+        var sig = JSON.stringify(r.apps);
+        var changed = sig !== appsSig;
+        appsSig = sig;
         G4.data.apps = r.apps; G4.data.appMap = {};
         r.apps.forEach(function (a) { G4.data.appMap[a.id] = a; });
-        try { localStorage.setItem('g4.apps', JSON.stringify(r.apps)); } catch (e) {}
-        G4.emit('apps');
+        if (changed) { try { localStorage.setItem('g4.apps', sig); } catch (e) {} }
+        if (changed || refresh) { G4.data.appsEmitAt = Date.now(); G4.emit('apps'); }
       }
       return G4.data.apps;
     });
@@ -295,7 +300,7 @@
       moveAmbient();
       if (G4.ambientPhoto) G4.ambientPhoto();
       var d = new Date();
-      $('#ambient .t').textContent = G4.time(d);
+      $('#ambient .t').textContent = G4.time(d) + (G4.ampm(d) ? ' ' + G4.ampm(d) : '');
       $('#ambient .d').textContent = G4.dateLong(d) + ' • ' + G4.hijri(d);
       var wx = G4.data.home && G4.data.home.weather;
       $('#ambient .w').innerHTML = wx ? G4.icon(G4.wx(wx.code, wx.day).icon) + ' ' + G4.num(Math.round(wx.temp)) + '° ' + G4.esc(wx.city || '') : '';
@@ -327,7 +332,7 @@
     if (p.page && G4.pages[p.page]) { G4.show(p.page, true); return true; }
     return false;
   }
-  // 2.1.1 (ISSUES #49): a window created while the TV was powering off can never be activated, so Home
+  // A window created while the TV was powering off can never be activated, so Home
   // showed a black screen. If a relaunch does not bring us forward, the service restarts this window.
   function checkActivated() {
     var s = window.webOSSystem;

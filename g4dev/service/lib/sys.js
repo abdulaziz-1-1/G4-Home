@@ -44,6 +44,8 @@ async function procs() {
 const PRELOAD_CONF = '/var/preferences/webos-preload-manager-conf.json';
 const PRELOAD_BACKUP = path.join(ROOT, 'preload-backup.json');
 const HEAVY = ['amazon', 'youtube.leanback.v4', 'netflix', 'com.webos.app.browser', 'amazon.alexapr'];
+const PRELOAD_MANAGED = HEAVY.concat(['com.webos.app.home']); // apps whose preload G4 decides (perf mode / adaptive / shield)
+const BOOT_PRELOAD_DELAY = 60000;
 function preloadGet() {
   const c = U.readJson(PRELOAD_CONF, {});
   return c.allowedApps || {};
@@ -239,11 +241,14 @@ function galleryFile(id, thumb) {
 // re-apply persistent state at service start (adblock survives reboots)
 async function boot() {
   try { if (fs.existsSync(path.join(ROOT, 'adblock-enabled')) && !adblockActive()) await adblock(true); } catch (e) { U.log('boot adblock ' + e); }
-  // push the preload choices from the conf file into the live policy (the file alone is not honoured)
-  try {
-    const conf = preloadGet(), live = await preloadLive();
-    for (const id of Object.keys(conf)) if (live[id] !== undefined && live[id] !== conf[id]) await luna.call('luna://com.webos.service.preloadmanager/setPreloadPolicy', { application: { id, isEnabled: !!conf[id] } });
-  } catch (e) { U.log('boot preload sync ' + e); }
+  // Wait for LG's preload manager, then sync only G4-managed apps. Other LG defaults stay untouched.
+  // Direct user changes still apply immediately.
+  setTimeout(async () => {
+    try {
+      const conf = preloadGet(), live = await preloadLive();
+      for (const id of PRELOAD_MANAGED) if (conf[id] !== undefined && live[id] !== undefined && live[id] !== conf[id]) await luna.call('luna://com.webos.service.preloadmanager/setPreloadPolicy', { application: { id, isEnabled: !!conf[id] } });
+    } catch (e) { U.log('boot preload sync ' + e); }
+  }, BOOT_PRELOAD_DELAY);
 }
 
 module.exports = { wallGallery, galleryFile, stats, procs, preloadGet, preloadLive, preloadSet, perfMode, boost, adblock, adblockActive, homeTarget, homeIsG4, weather, dailyWallpaper, boot, HEAVY };

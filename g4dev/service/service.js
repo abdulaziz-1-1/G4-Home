@@ -17,7 +17,7 @@ const family = require('./lib/family');
 const walls = require('./lib/walls');
 const diag = require('./lib/diag');
 
-const VERSION = '2.1.1';
+const VERSION = '2.2.0';
 // per-device LAN token: random, generated on first start, stored only on the TV
 const TOKEN_FILE = path.join(U.DATA, 'token');
 const TOKEN = (() => {
@@ -159,7 +159,7 @@ async function route(req, res, lan) {
   if (req.method === 'POST' && /^\/api\/(launch|cast|lghome|key|keys|text|enter|picture|sound|toast)$/.test(p) && !(p === '/api/key' && /^(VOLUME|MUTE|POWER)/i.test(String(b.key || '')))) await tv.ensureAwake();
   switch (p) {
     case '/api/ping': return J({ returnValue: true, version: VERSION, authed });
-    // self-diagnostics (docs/DIAGNOSTICS.md): report is an open read on loopback, mark/clear need the token
+    // Diagnostics: report is an open read on loopback; mark/clear need the token.
     case '/api/diag/report': return J(diag.report({ since: q.get('since'), limit: q.get('limit'), samples: q.get('samples'), recent: q.get('recent') }));
     case '/api/diag/mark': return J(diag.mark(b.label));
     case '/api/diag/clear': return J(diag.clear());
@@ -189,7 +189,7 @@ async function route(req, res, lan) {
     case '/api/prayers': return J(Object.assign({ returnValue: true }, auto.prayers()));
     case '/api/usage': return J({ returnValue: true, usage: auto.usageRank() });
     case '/api/lghome': return J(await tv.lgHome());
-    // the UI asks for this when Home/relaunch could not bring its window forward (2.1.1, ISSUES #49)
+    // The UI asks for this when Home/relaunch could not bring its window forward.
     case '/api/home/recover': if (req.method !== 'POST') return J({ returnValue: false, errorText: 'POST only' }, 405); return J(await tv.recoverHome('request: ' + String(b.reason || '').replace(/[^A-Za-z0-9 ._-]/g, '').slice(0, 40)));
     case '/api/close': if (!/^[A-Za-z0-9._-]+$/.test(b.id || '')) return J({ returnValue: false, errorText: 'bad id' }, 400); return J(await tv.close(b.id));
     case '/api/inputs': return J({ returnValue: true, inputs: await tv.inputs(q.get('refresh') === '1') });

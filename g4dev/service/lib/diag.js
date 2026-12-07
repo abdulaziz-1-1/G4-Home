@@ -4,9 +4,9 @@
 //   * summary.json: one aggregate per problem signature (count, first/last seen, versions, last context), 30 days, max 300;
 //     kept in memory, written at most every 10 min (a new high/medium problem: within 5 s) and on exit
 //   * metrics.jsonl (+ .1): one appended line per 5-min resource sample, 2 x 40 KB (~3 days) — never rewritten
-// Flash writes in normal use: ~25 KB/day of appends plus a few summary rewrites (see docs/DIAGNOSTICS.md).
+// Flash writes in normal use: ~25 KB/day of appends plus a few summary rewrites.
 // Nothing is sent anywhere. Messages are scrubbed: no file paths, URLs with queries, IPs, e-mails or free text from the
-// user (titles, search terms, uploads). Read it with GET /api/diag/report or tools/diag.py (see docs/DIAGNOSTICS.md).
+// user (titles, search terms, uploads). Read it with GET /api/diag/report.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -155,13 +155,15 @@ function heartbeat(b) {
   return { returnValue: true };
 }
 function rd(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }
+// G4's renderer only: WAM helper processes (e.g. a DevTools tracing service) carry the same app-id (2.2)
+const isRenderer = (cmd) => /app-id=com\.g4dev\.home/.test(cmd) && /--type=renderer/.test(cmd);
 function rendererPid() {
-  if (mon.rPid && /app-id=com\.g4dev\.home/.test(rd('/proc/' + mon.rPid + '/cmdline'))) return mon.rPid;
+  if (mon.rPid && isRenderer(rd('/proc/' + mon.rPid + '/cmdline'))) return mon.rPid;
   mon.rPid = 0; mon.rTicks = 0;
   try {
     for (const p of fs.readdirSync('/proc')) {
       if (!/^\d+$/.test(p) || +p < 1000) continue;
-      if (/app-id=com\.g4dev\.home/.test(rd('/proc/' + p + '/cmdline'))) { mon.rPid = +p; break; }
+      if (isRenderer(rd('/proc/' + p + '/cmdline'))) { mon.rPid = +p; break; }
     }
   } catch (e) {}
   return mon.rPid;

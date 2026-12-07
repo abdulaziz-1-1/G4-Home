@@ -25,12 +25,13 @@
     K.innerHTML = info.kicker ? G4.icon(info.kickerIcon || 'star') + '<span>' + G4.esc(info.kicker) + '</span>' : '';
     D.textContent = info.desc || '';
     M.innerHTML = (info.pills || []).map(function (p) { return '<span class="pill ' + (p[1] || '') + '">' + (p[2] ? G4.icon(p[2]) : '') + G4.esc(p[0]) + '</span>'; }).join('');
-    G4.tint(info.colors ? info.colors[0] : null, info.appId);
+    G4.tint(null); // Keep focus lighting neutral across apps.
   }
   function greet() {
     var g = $('#greet'); if (!g) return;
     var d = new Date();
-    G4.setText(g.querySelector('.t'), G4.time(d));
+    var ap = G4.ampm(d); // 12-hour mode: show ص/م like the status bar (empty in 24-hour mode)
+    G4.setHTML(g.querySelector('.t'), G4.esc(G4.time(d)) + (ap ? '<span class="ap">' + G4.esc(ap) + '</span>' : ''));
     var mins = 0;
     G4.setText(g.querySelector('.d'), G4.dateLong(d));
     var wx = G4.data.home && G4.data.home.weather;
@@ -49,7 +50,7 @@
   }
   G4.on('tick', function (d) { if (d.getSeconds() === 0 || !greetDone) { greet(); greetDone = true; } });
   var greetDone = false;
-  G4.on('home', function () { greet(); renderInputs(); renderRecent(); markRunning(); });
+  G4.on('home', function () { greet(); renderInputs(); renderRecent(); markRunning(); if (rowsEl && hdmiFavSig() !== lastHdmiSig) renderFavs(); });
 
   function appInfo(id, extra) {
     var a = G4.data.appMap[id] || {};
@@ -75,13 +76,33 @@
     if (!fav.length) fav = Object.keys(apps).filter(function (id) { return apps[id].visible && !apps[id].systemApp; }).slice(0, 8);
     return fav;
   }
+  // an HDMI favourite shows the connected device like the devices row (CEC name + brand logo), else the port
+  function hdmiDevice(id) {
+    var d = ((G4.data.home && G4.data.home.inputs) || []).filter(function (x) { return x.appId === id; })[0];
+    if (!d || !d.connected || !d.device) return null;
+    return { name: d.device, icon: d.icon && /brandlogo/.test(d.icon) ? G4.API + '/api/inputicon?f=' + encodeURIComponent(d.icon) : null,
+      game: d.kind === 'game' || /ps5|playstation|xbox|switch|nintendo/i.test(d.device) };
+  }
+  function hdmiFavSig() { return JSON.stringify(favList().filter(function (id) { return /^com\.webos\.app\.hdmi\d$/.test(id); }).map(hdmiDevice)); }
+  var lastHdmiSig = null;
   function renderFavs() {
+    lastHdmiSig = hdmiFavSig();
     var tr = track('favorites'); if (!tr) return;
     var keepFocus = document.activeElement && tr.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     tr.innerHTML = '';
     favList().forEach(function (id) {
-      var tl = G4.appTile(id);
-      tl._info = appInfo(id, { kicker: t('favorites'), kickerIcon: 'star' });
+      var dev = /^com\.webos\.app\.hdmi\d$/.test(id) ? hdmiDevice(id) : null;
+      var tl = G4.appTile(id, dev ? { title: dev.name, glyph: dev.game ? 'gamepad' : 'hdmi' } : undefined);
+      if (dev && dev.icon) {
+        var card = tl.querySelector('.card'), gl = card.querySelector('.glyph');
+        var im = new Image(); im.className = 'brandlogo'; im.decoding = 'async';
+        im.onload = function () { if (gl) gl.remove(); };
+        im.onerror = function () { im.remove(); };
+        im.src = dev.icon; card.insertBefore(im, card.firstChild);
+      }
+      var ex = { kicker: t('favorites'), kickerIcon: 'star' };
+      if (dev) ex.heroTitle = dev.name;
+      tl._info = appInfo(id, ex);
       tr.appendChild(tl);
     });
     if (keepFocus) { var k = tr.querySelector('[data-id="' + keepFocus + '"]'); if (k) G4.focus(k, { noScroll: true }); }
