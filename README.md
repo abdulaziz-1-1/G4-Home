@@ -5,7 +5,7 @@
 <p align="center">A local-first home experience for compatible LG webOS televisions.</p>
 <p align="center">
   <a href="README.ar.md">العربية</a> ·
-  <a href="https://github.com/abdulaziz-1-1/G4-Home/releases/latest">Downloads</a> ·
+  <a href="https://github.com/abdulaziz-1-1/G4-Home/releases/tag/v2.1.1">Downloads</a> ·
   <a href="docs/INSTALL.md">Installation</a> ·
   <a href="docs/COMPATIBILITY.md">Compatibility</a> ·
   <a href="docs/BUILD.md">Build from source</a>

@@ -4,7 +4,7 @@
 
 واجهة منزلية مستقلة لتلفزيونات LG المتوافقة مع webOS، تجمع بين سهولة الاستخدام اليومي والتخصيص والوسائط والتحكم بالجوال وإدارة التطبيقات. تدعم العربية من اليمين إلى اليسار والإنجليزية.
 
-[English](README.md) · [التنزيل](https://github.com/abdulaziz-1-1/G4-Home/releases/latest) · [التثبيت والاستعادة](docs/INSTALL.md) · [التوافق](docs/COMPATIBILITY.md)
+[English](README.md) · [التنزيل](https://github.com/abdulaziz-1-1/G4-Home/releases/tag/v2.1.1) · [التثبيت والاستعادة](docs/INSTALL.md) · [التوافق](docs/COMPATIBILITY.md)
 
 ## ماذا يقدم المشروع؟
 
