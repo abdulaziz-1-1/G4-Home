@@ -95,10 +95,14 @@
       var id = c.wallNature || 'auto';
       var set = function () { var img = id === 'auto' ? gallery[0] : gallery.filter(function (x) { return x.id === id; })[0] || gallery[0]; if (img) photo.style.backgroundImage = 'url(' + G4.API + '/api/wallpaper/img?id=' + img.id + ')'; };
       if (gallery.length) set(); else loadGallery().then(set);
-    } else if (w === 'photo' && c.wallPhoto) photo.style.backgroundImage = 'url("' + G4.API + '/api/fs/raw?path=' + encodeURIComponent(c.wallPhoto) + '")';
+    } else if (w === 'photo' && c.wallPhoto) {
+      // the family's photo needs the token; right after a boot the page may not have it yet
+      var showPhoto = function () { if (G4.cfg.wallpaper === 'photo' && G4.cfg.wallPhoto === c.wallPhoto) photo.style.backgroundImage = 'url("' + G4.rawUrl(c.wallPhoto) + '")'; };
+      if (G4.TOKEN) showPhoto(); else G4.tokenReady.then(showPhoto);
+    }
     else if (w === 'family') {
       var list = [], i = 0;
-      var next = function () { if (list.length) photo.style.backgroundImage = 'url("' + G4.API + '/api/fs/raw?path=' + encodeURIComponent(list[i++ % list.length].path) + '")'; };
+      var next = function () { if (list.length) photo.style.backgroundImage = 'url("' + G4.rawUrl(list[i++ % list.length].path) + '")'; };
       G4.api('/api/fs/roots').then(function (r) {
         var up = (r.roots || []).filter(function (x) { return x.kind === 'uploads'; })[0];
         return up ? G4.api('/api/fs/list?path=' + encodeURIComponent(up.path)) : {};
@@ -191,7 +195,7 @@
       card(t('w_black'), 'OLED', 'linear-gradient(#000,#000)', { wallpaper: 'black' });
       sec(t('wp_mine'));
       card(t('wp_family'), '', 'linear-gradient(135deg,#3a2a10,#111)', { wallpaper: 'family' });
-      card(t('w_photo'), '', G4.cfg.wallPhoto ? 'url("' + G4.API + '/api/fs/raw?path=' + encodeURIComponent(G4.cfg.wallPhoto) + '")' : 'linear-gradient(135deg,#222,#111)', { wallpaper: 'photo' });
+      card(t('w_photo'), '', G4.cfg.wallPhoto ? 'url("' + G4.rawUrl(G4.cfg.wallPhoto) + '")' : 'linear-gradient(135deg,#222,#111)', { wallpaper: 'photo' });
       var box = G4.h('div', ''); box.appendChild(grid); box.appendChild(foot);
       var restore = function () { Object.assign(G4.cfg, saved); G4.applyWallpaper(); };
       var d = G4.dialog(t('wallpaper'), box, [{ label: t('close'), run: function () { if (!committed) restore(); } }], {
@@ -239,7 +243,7 @@
       card(t('w_black'), 'linear-gradient(#000,#000)', cur === 'black', function () { G4.save({ wallpaper: 'black' }); });
       grid.appendChild(G4.h('h5', '', G4.esc(t('wp_mine'))));
       card(t('wp_family'), 'linear-gradient(135deg,#3a2a10,#111)', cur === 'family', function () { G4.save({ wallpaper: 'family' }); });
-      card(t('w_photo'), G4.cfg.wallPhoto ? 'url("' + G4.API + '/api/fs/raw?path=' + encodeURIComponent(G4.cfg.wallPhoto) + '")' : 'linear-gradient(135deg,#222,#111)', cur === 'photo', function () { if (!G4.cfg.wallPhoto) G4.toast(t('wp_photoHint'), 'image'); else G4.save({ wallpaper: 'photo' }); });
+      card(t('w_photo'), G4.cfg.wallPhoto ? 'url("' + G4.rawUrl(G4.cfg.wallPhoto) + '")' : 'linear-gradient(135deg,#222,#111)', cur === 'photo', function () { if (!G4.cfg.wallPhoto) G4.toast(t('wp_photoHint'), 'image'); else G4.save({ wallpaper: 'photo' }); });
       var d = G4.dialog(t('wallpaper'), grid, [{ label: t('close') }]);
       d.classList.add('wide');
     });

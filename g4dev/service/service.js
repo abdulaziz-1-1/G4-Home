@@ -1,6 +1,6 @@
 'use strict';
 // G4 Home backend service v1.0 — runs as root (ls-hubd dynamic service via run-direct.sh).
-// 127.0.0.1:8765  TV UI API (read endpoints open, writes need token)
+// 127.0.0.1:8765  TV UI API (harmless reads open, actions and sensitive reads need the token: OPEN_READ below)
 // 0.0.0.0:8766    LAN: phone companion app + same API (token required)
 const http = require('http');
 const fs = require('fs');
@@ -17,7 +17,7 @@ const family = require('./lib/family');
 const walls = require('./lib/walls');
 const diag = require('./lib/diag');
 
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 // per-device LAN token: random, generated on first start, stored only on the TV
 const TOKEN_FILE = path.join(U.DATA, 'token');
 const TOKEN = (() => {
@@ -104,7 +104,10 @@ async function route(req, res, lan) {
     return sendJson(res, p === '/api/diag' ? diag.ingest(db) : diag.heartbeat(db));
   }
   // --- auth policy ---
-  const openRead = isGet && !lan;
+  // loopback reads without the token (the page may not have it yet after a boot; images cannot send a header) — only
+  // routes that read and act on nothing; every action needs the token, also as a GET, and so does every
+  // sensitive read: screen capture, the family's files, outbound fetches on demand and forced refreshes
+  const openRead = isGet && !lan && OPEN_READ.test(p) && !q.has('refresh');
   if (!authed && !openRead && p !== '/api/ping') return sendJson(res, { returnValue: false, errorText: 'bad token' }, 403);
 
   // --- images ---
@@ -184,13 +187,18 @@ async function route(req, res, lan) {
     case '/api/apps': return J({ returnValue: true, apps: tv.publicApps(await tv.listApps(q.get('refresh') === '1')) });
     case '/api/running': return J({ returnValue: true, running: await tv.running(), fg: tv.state.fg });
     case '/api/launch': if (!/^[A-Za-z0-9._-]+$/.test(b.id || '')) return J({ returnValue: false, errorText: 'bad id' }, 400); return J(await tv.launch(b.id, b.params));
-    case '/api/sys/shield': if (req.method === 'POST') return J(await shield.configure(b, sys)); return J({ returnValue: true, state: shield.status() });
+    case '/api/sys/shield': if (req.method === 'POST') return J(await shield.configure(b, sys, tv)); return J({ returnValue: true, state: shield.status() });
     case '/api/auto': if (req.method === 'POST') { U.audit('auto', Object.keys(b).join(',')); return J({ returnValue: true, auto: auto.set(b) }); } return J({ returnValue: true, auto: auto.get() });
     case '/api/prayers': return J(Object.assign({ returnValue: true }, auto.prayers()));
     case '/api/usage': return J({ returnValue: true, usage: auto.usageRank() });
     case '/api/lghome': return J(await tv.lgHome());
     // The UI asks for this when Home/relaunch could not bring its window forward.
-    case '/api/home/recover': if (req.method !== 'POST') return J({ returnValue: false, errorText: 'POST only' }, 405); return J(await tv.recoverHome('request: ' + String(b.reason || '').replace(/[^A-Za-z0-9 ._-]/g, '').slice(0, 40)));
+    case '/api/home/recover': {
+      if (req.method !== 'POST') return J({ returnValue: false, errorText: 'POST only' }, 405);
+      // since = when the page asked G4 to come forward: an app opened after it is the user's choice
+      const since = Number(b.since), ok = Number.isFinite(since) && since > Date.now() - 60000 && since <= Date.now() + 1000;
+      return J(await tv.recoverHome('request: ' + String(b.reason || '').replace(/[^A-Za-z0-9 ._-]/g, '').slice(0, 40), ok ? since : Date.now() - 3500));
+    }
     case '/api/close': if (!/^[A-Za-z0-9._-]+$/.test(b.id || '')) return J({ returnValue: false, errorText: 'bad id' }, 400); return J(await tv.close(b.id));
     case '/api/inputs': return J({ returnValue: true, inputs: await tv.inputs(q.get('refresh') === '1') });
     case '/api/av': return J(Object.assign({ returnValue: true }, await tv.av()));
@@ -227,13 +235,45 @@ async function route(req, res, lan) {
   }
 }
 
+// ---------- loopback policy ----------
+// The on-TV page (file://; measured: fetch, XHR, EventSource, sendBeacon and plain images/media carry no Origin) and the
+// local tools send no Origin header; the page's crossOrigin="anonymous" images/video (icon colours, thumbnails, wallpaper
+// accent) send WAM's app origin "file://com.g4dev.home-webos", which no website can have. A web page always sends its
+// Origin on a cross-origin fetch and on every POST ("null" from a sandboxed frame). So on the loopback port a request with
+// another Origin, or for another host name (DNS rebinding), is refused and gets no CORS headers: a website opened on the TV
+// can neither read the token or any answer nor post. Also allowed: the service's own page and the launcher's local preview
+// on the PC (port 5173 through the SSH tunnel: QA tools, DEVELOPMENT.md).
+// Reads without the token are limited to OPEN_READ: an image, a link or a navigation from a website carries
+// no Origin either, so a tokenless route must be harmless even when a website triggers it: app/input icons, the public
+// wallpapers, cached state. Never without the token: /api/screenshot (screen capture), /api/fs/* (the family's photos,
+// videos and folders — the page adds the token to the URL, G4.rawUrl), /api/store/desc (fetches a page on demand) and
+// any ?refresh (forces network/luna work). Weather (15 min cache), the daily wallpaper (once a day) and the wallpaper
+// collections (one sync at a time, missing files only) stay open: bounded, and the page shows them before it has the token.
+const LOOP_HOST = /^(127\.0\.0\.1|localhost)(:8765)?$/i;
+const LOOP_ORIGIN = /^(http:\/\/(127\.0\.0\.1|localhost):(8765|5173)|file:\/\/com\.g4dev\.home-webos)$/i;
+const OPEN_READ = new RegExp('^/(icon/|api/appimg/|stats$|api/(ping|events|inputicon|diag/report|home|stats|procs|weather|config|family|usb|apps|' +
+  'running|auto|prayers|usage|inputs|av|jobs|wallpaper/(daily|gallery|collections|cimg|img)|' +
+  'sys/(shield|info|audit|preload|adblock|keymap)|store/(catalog|local))$)');
+let refusedLog = 0;
+
 function handler(lan) {
   return (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Headers', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    const origin = req.headers.origin;
+    if (lan) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Headers', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+      res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    } else if (!LOOP_HOST.test(String(req.headers.host || '')) || (origin !== undefined && !LOOP_ORIGIN.test(String(origin)))) {
+      if (Date.now() - refusedLog > 60000) { refusedLog = Date.now(); U.log('loopback refused: origin ' + String(origin).slice(0, 80) + ' host ' + String(req.headers.host).slice(0, 60) + ' ' + String(req.url).split('?')[0].slice(0, 60)); }
+      return sendJson(res, { returnValue: false, errorText: 'origin not allowed' }, 403);
+    } else if (origin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Headers', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    }
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     route(req, res, lan).catch((error) => {
       const pathname = String(req.url || '').split('?')[0];
@@ -272,7 +312,15 @@ tv.hooks.power.push((e) => diag.record({ kind: 'power', sev: 'info', msg: 'power
 tv.startWatchers();
 auto.start(tv, sys);
 sys.boot();
-setTimeout(() => shield.boot(sys), 15000);
+setTimeout(() => shield.boot(sys, tv), 15000);
+// LG Home must not come back against the user's setting (after it was on screen, and every 30 min)
+function lgHomeCheck(reason) {
+  shield.enforceLgHome(sys, tv, reason).then((r) => {
+    if (r && r.drift) diag.record({ kind: 'lg-home-drift', sev: 'low', msg: 'LG Home preload was switched back on by the system', ctx: { reason, conf: r.conf, live: r.live, resident: r.resident, closed: r.closed } }, 'svc');
+  }).catch((e) => U.log('lg home check ' + e));
+}
+tv.hooks.lghome.push((e) => lgHomeCheck(e.reason));
+setInterval(() => lgHomeCheck('periodic'), 30 * 60000);
 store.refresh().catch(() => {});
 setTimeout(() => walls.sync().catch(() => {}), 30000);
 process.on('uncaughtException', (e) => { U.log('uncaught ' + (e && e.stack)); diag.record({ kind: 'svc-uncaught', sev: 'high', msg: String(e && e.message), ctx: { stack: e && e.stack } }, 'svc'); });

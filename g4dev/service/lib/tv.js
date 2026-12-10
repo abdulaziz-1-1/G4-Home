@@ -7,7 +7,7 @@ const U = require('./util');
 
 const state = { fg: '', fgAt: 0, power: '', powerAt: 0, volume: null, muted: false, apps: null, appsAt: 0, inputs: null, inputsAt: 0, sleepAt: 0, allowLgHomeUntil: 0 };
 const TAKEOVER = '/var/webos-profile/override/g4dev.json';
-const hooks = { fg: [], volume: [], home: [], power: [] };
+const hooks = { fg: [], volume: [], home: [], power: [], lghome: [] };
 function emitHook(kind, v) { hooks[kind].forEach((f) => { try { f(v); } catch (e) { U.log('hook ' + kind + ' ' + e); } }); }
 
 // ---------- Home guard ----------
@@ -24,6 +24,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const takeoverOn = () => fs.existsSync(TAKEOVER);
 let guardHits = [];
 let lastCard = '', emptyTimer = null, emptySince = 0, blankTimer = null;
+let lgHomeShown = 0, lgHomeAsked = false; // 2.2.1: LG Home was on screen (asked = opened by the user)
+let lgHomeSeenAt = 0, lgHomeSeq = 0;       // 2.2.1: last time LG Home was in front; manual LG Home requests
 // "Active" for real: fresh answer, not powering off, no power change in the last 3 s
 async function powerSettled() {
   if (Date.now() - state.powerAt < 3000) return false;
@@ -53,17 +55,29 @@ function guardHome(appId) {
     return;
   }
   clearTimeout(blankTimer);
-  if (appId === G4_ID) { state.allowLgHomeUntil = 0; return; }
+  if (appId === 'com.webos.app.home') { lgHomeShown = lgHomeSeenAt = Date.now(); lgHomeAsked = Date.now() < state.allowLgHomeUntil; }
+  if (appId === G4_ID) {
+    state.allowLgHomeUntil = 0;
+    // LG Home stays resident after it was on screen; once G4 has been in front for 5 s the shield
+    // closes it again and checks its preload setting (never while LG Home itself is in front)
+    if (lgHomeShown) {
+      const reason = lgHomeAsked ? 'LG Home used' : 'LG Home shown by the system';
+      lgHomeShown = 0;
+      setTimeout(() => { if (state.fg === G4_ID) emitHook('lghome', { reason }); }, 5000);
+    }
+    return;
+  }
   if (appId !== 'com.webos.app.home' || Date.now() < state.allowLgHomeUntil || !takeoverOn()) return;
   guardHits = guardHits.filter((t) => Date.now() - t < 60000);
   if (guardHits.length >= 3) return;
   guardHits.push(Date.now());
   setTimeout(() => {
-    if (state.fg !== 'com.webos.app.home') return;
+    if (state.fg !== 'com.webos.app.home' || Date.now() < state.allowLgHomeUntil) return;
     U.audit('home-guard', 'LG Home shown without request → G4 Home');
     luna.call('luna://com.webos.applicationManager/launch', { id: G4_ID });
-    // a G4 window that cannot come to the front is restarted instead of leaving LG Home up
-    setTimeout(() => { if (state.fg === 'com.webos.app.home') recoverHome('G4 did not come to the front over LG Home'); }, 4000);
+    // a G4 window that cannot come to the front is restarted instead of leaving LG Home up — unless the user has opened
+    // LG Home by hand in the meantime (2.2.1: G4 was forced back over the user's LG Home)
+    setTimeout(() => { if (state.fg === 'com.webos.app.home' && Date.now() >= state.allowLgHomeUntil) recoverHome('G4 did not come to the front over LG Home'); }, 4000);
   }, 200);
 }
 // Blank screen: the TV is on but no card has been in front for 10 s.
@@ -77,10 +91,20 @@ function armBlankCheck() {
     recoverHome('nothing in front for ' + Math.round((Date.now() - Math.max(emptySince, state.powerAt)) / 1000) + ' s');
   }, 10000);
 }
+// the user has moved on since the repair was asked (`since`): an app, or an LG Home they asked for,
+// came to the front after it — restarting G4 now would push it away. Nothing in front, an LG Home nobody asked for, or an
+// app that was already in front before (the Home press could not bring G4 over it) still need the repair.
+let lgHomeAskedAt = 0;
+function movedOn(fg, fgAt, since) {
+  if (!fg || fg === G4_ID) return false;
+  if (fg === 'com.webos.app.home') return Date.now() < state.allowLgHomeUntil && (fgAt >= since || lgHomeAskedAt >= since);
+  return fgAt >= since;
+}
 // Bring G4 back to the screen: a running G4 whose window cannot be activated is closed and launched fresh.
 let recovering = false, recoverHits = [];
-async function recoverHome(reason) {
+async function recoverHome(reason, since) {
   if (recovering || !takeoverOn()) return { returnValue: false, errorText: recovering ? 'busy' : 'G4 is not the home app' };
+  since = since || Date.now();
   recoverHits = recoverHits.filter((t) => Date.now() - t < 600000);
   if (recoverHits.length >= 3) {
     emitHook('home', { kind: 'home-stuck', sev: 'high', msg: 'G4 Home recovery limit reached (3 in 10 min)', ctx: { reason } });
@@ -91,9 +115,14 @@ async function recoverHome(reason) {
     await sleep(Math.max(0, 3000 - (Date.now() - state.powerAt)));
     if (!(await powerSettled())) return { returnValue: false, errorText: 'TV is not on' };
     if (state.fg === G4_ID) return { returnValue: true, front: true, restarted: false }; // already on screen: nothing to repair
-    recoverHits.push(Date.now());
+    if (movedOn(state.fg, state.fgAt, since)) return skipRecover(reason, state.fg);
     const run = await luna.call('luna://com.webos.applicationManager/running', {}, 8000);
     const wasRunning = (run.running || []).some((x) => x.id === G4_ID);
+    // read the front again right before acting: in the TV test G4 was already back in front when its window was restarted
+    const n = await liveFront();
+    if (n.ok && n.fg === G4_ID) return { returnValue: true, front: true, restarted: false };
+    if (n.ok && movedOn(n.fg, n.fg === state.fg ? state.fgAt : Date.now(), since)) return skipRecover(reason, n.fg);
+    recoverHits.push(Date.now());
     U.audit('home-recover', reason + (wasRunning ? ' → G4 window restarted' : ' → G4 launched'));
     emitHook('home', { kind: 'home-recover', sev: 'medium', msg: 'G4 Home brought back to the screen', ctx: { reason, restarted: wasRunning, fg: state.fg || '(none)' } });
     if (wasRunning) { await luna.call('luna://com.webos.applicationManager/closeByAppId', { id: G4_ID }, 8000); await sleep(1500); }
@@ -103,9 +132,27 @@ async function recoverHome(reason) {
     return { returnValue: true, restarted: wasRunning, front: state.fg === G4_ID };
   } finally { recovering = false; }
 }
+function skipRecover(reason, fg) {
+  U.audit('home-recover', reason + ' → not done: ' + fg + ' came to the front since');
+  return { returnValue: true, restarted: false, front: false, skipped: 'user moved on', fg };
+}
 async function lgHome() {
   state.allowLgHomeUntil = Date.now() + 30 * 60000;
-  return launch('com.webos.app.home');
+  const asked = lgHomeAskedAt = Date.now(), seq = ++lgHomeSeq;
+  const r = await launch('com.webos.app.home');
+  // 2.2.1: a launch made just as G4 closed a resident LG Home (5 s after a return) is lost while the old flutter process
+  // exits (seen on the TV: launch 0.6 s after the close never showed). Try once more if LG Home is not in front 3 s
+  // later and G4 still is (read fresh): the user has not gone anywhere else.
+  setTimeout(async () => {
+    try {
+      // only if LG Home never reached the front since this request, no newer request was made and G4 has not come to the
+      // front again meanwhile (that resets the request: a G4 window restart, the user went back) — TV run 6
+      if (state.fg === 'com.webos.app.home' || lgHomeSeenAt >= asked || seq !== lgHomeSeq || Date.now() >= state.allowLgHomeUntil) return;
+      const n = await liveFront();
+      if (n.ok && n.fg === G4_ID && /^(Active|Screen ?Saver)$/.test(n.power)) await launch('com.webos.app.home');
+    } catch (e) { U.log('lg home retry ' + e); }
+  }, 3000);
+  return r;
 }
 
 // ---------- foreground + volume live tracking ----------
@@ -206,6 +253,14 @@ async function close(id) {
   if (r.returnValue === false && !/not running|no running app/i.test(r.errorText || '')) r = await luna.call('luna://com.webos.applicationManager/close', { id }, 8000);
   U.audit('close', id + (r.returnValue === false ? ' — ' + String(r.errorText || '').slice(0, 80) : ''), r.returnValue !== false);
   return r;
+}
+// 2.2.1: power + front app read fresh from the system at the moment of an action (not the subscription's last value)
+async function liveFront() {
+  const [pw, fg] = await Promise.all([
+    luna.call('luna://com.webos.service.tvpower/power/getPowerState', {}, 3000),
+    luna.call('luna://com.webos.applicationManager/getForegroundAppInfo', {}, 3000)
+  ]);
+  return { power: pw.state || '', processing: String(pw.processing || ''), fg: fg.appId || '', ok: pw.returnValue !== false && fg.returnValue !== false };
 }
 async function powerState() {
   const pw = await luna.call('luna://com.webos.service.tvpower/power/getPowerState', {}, 3000);
@@ -364,4 +419,4 @@ async function sysInfo() {
   return { model: sys.modelName, firmware: (sw.major_ver || '') + '.' + (sw.minor_ver || ''), sdk: sys.sdkVersion, product: sw.product_name, country: sw.country, ip, node: process.version };
 }
 
-module.exports = { state, hooks, startWatchers, lgHome, recoverHome, ensureAwake, listApps, publicApps, appImagePath, launch, close, powerState, running, inputs, av, setPicture, setSound, volume, power, key, keymap, text, enter, toast, screenshot, sysInfo, KEYMAP_FILE };
+module.exports = { state, hooks, startWatchers, lgHome, recoverHome, liveFront, ensureAwake, listApps, publicApps, appImagePath, launch, close, powerState, running, inputs, av, setPicture, setSound, volume, power, key, keymap, text, enter, toast, screenshot, sysInfo, KEYMAP_FILE };

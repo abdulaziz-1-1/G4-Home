@@ -5,7 +5,7 @@
 ```sh
 node tools/qa/preload_boot_sim.js
 node --test tools/qa/launcher.test.cjs
-python tools/build_release.py 2.2.0
+python tools/build_release.py 2.2.1
 python tools/verify_release.py dist
 ```
 
@@ -17,12 +17,14 @@ The application was tested on an LG OLED77G46LA, firmware 43.21.96, SDK 11.2.0.
 
 | Check | Recorded result |
 | --- | --- |
-| Home, remote, pointer, settings and favorites | Passed on 2.2.0 |
+| Home, remote, pointer, settings and favorites | Passed on 2.2.0; walkthrough repeated on 2.2.1 |
 | Standby/wake cycles | Six passed |
-| Full reboot | G4 appeared automatically; settings and favorites retained |
-| Preload policy after reboot | Matched the configured effective state |
+| Full reboot | 2.2.1: G4 in front within 44 s with no black screen; LG Home not shown or left running; settings and favorites retained |
+| Preload policy after reboot | Matched the configured state, including LG Home's own flag (2.2.1) |
 | Exact 60-second sync timing on hardware | Not observed; covered by local simulation |
-| Rollback to 2.1.1 and upgrade to 2.2.0 | Passed |
+| Rollback to 2.2.0 and upgrade to 2.2.1 | Passed; settings and usage data unchanged |
+| Home key with LG Home as the system Home | Opened LG Home without G4 interfering; physical key press itself not automated |
+| Loopback API without the token | Actions, screen capture, local files and forced refreshes refused; public images and read-only state allowed |
 
 Six app returns were measured on each version, using YouTube, Netflix and Shahid twice. Median work after return was 554 ms on 2.1.1 and 298 ms on 2.2.0; the first-frame median remained 55 ms on both. A short pause remains. These figures describe one device and workload.
 

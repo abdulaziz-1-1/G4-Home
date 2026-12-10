@@ -51,15 +51,18 @@ function preloadGet() {
   return c.allowedApps || {};
 }
 let liveCache = null, liveAt = 0;
-async function preloadLive() {
-  if (liveCache && Date.now() - liveAt < 3000) return liveCache; // several preloadSet calls in a row share one query
+// LG's preload manager keeps two flags per app: isAllowed (its own, from the conf file at boot, and LG may change it at
+// runtime) and isEnabled (setPreloadPolicy). An app preloads only when both are true.
+async function preloadQuery(fresh) {
+  if (!fresh && liveCache && Date.now() - liveAt < 3000) return liveCache; // several preloadSet calls in a row share one query
   const r = await luna.call('luna://com.webos.service.preloadmanager/getPreloadPolicy', {});
-  if (r.returnValue === false) return {}; // not answering (standby/busy): nothing is known, nothing is cached
-  const out = {};
-  (r.applications || []).forEach((a) => { out[a.id] = a.isAllowed && a.isEnabled; });
-  liveCache = out; liveAt = Date.now();
-  return out;
+  if (r.returnValue === false) return { effective: {}, enabled: {}, allowed: {} }; // not answering (standby/busy): nothing is known, nothing is cached
+  const q = { effective: {}, enabled: {}, allowed: {} };
+  (r.applications || []).forEach((a) => { q.allowed[a.id] = !!a.isAllowed; q.enabled[a.id] = !!a.isEnabled; q.effective[a.id] = !!(a.isAllowed && a.isEnabled); });
+  liveCache = q; liveAt = Date.now();
+  return q;
 }
+async function preloadLive() { return (await preloadQuery()).effective; }
 function preloadSet(id, on) {
   if (!/^[A-Za-z0-9._-]+$/.test(id)) return { returnValue: false, errorText: 'bad id' };
   if (!fs.existsSync(PRELOAD_BACKUP)) try { fs.copyFileSync(PRELOAD_CONF, PRELOAD_BACKUP); } catch (e) {}
@@ -68,17 +71,27 @@ function preloadSet(id, on) {
   c.allowedApps = c.allowedApps || {};
   c.allowedApps[id] = !!on;
   U.writeJson(PRELOAD_CONF, c);
-  // the conf file is only read at boot: also apply it live (this firmware's schema). Skip apps the
-  // preload manager does not list (e.g. amazon.alexapr: "Cannot find") and values that are already live.
-  preloadLive().then((live) => {
-    if (live[id] === undefined || live[id] === !!on) return null;
+  // the conf file is only read at boot: also apply it live (this firmware's schema). Skip apps the preload manager does
+  // not list (e.g. amazon.alexapr: "Cannot find"). compare with LG's isEnabled, not with the effective
+  // state: an app switched off while LG did not allow it kept isEnabled=true, and when LG allowed it again at runtime
+  // (it does for LG Home) it preloaded again against the user's choice.
+  preloadQuery().then((q) => {
+    if (q.enabled[id] === undefined || q.enabled[id] === !!on) return null;
     return luna.call('luna://com.webos.service.preloadmanager/setPreloadPolicy', { application: { id, isEnabled: !!on } }).then((r) => {
       if (r.returnValue === false) U.log('setPreloadPolicy ' + id + ' ' + r.errorText);
-      else if (liveCache) liveCache[id] = !!on;
+      else if (liveCache === q) { q.enabled[id] = !!on; q.effective[id] = !!on && !!q.allowed[id]; }
     });
   }).catch(() => {});
   U.audit('preload', id + '=' + (on ? 'on' : 'off'));
   return { returnValue: true, allowedApps: c.allowedApps };
+}
+// 2.2.1: make one app's preload match G4's choice again (file and live flag) when something else changed it
+async function preloadCheck(id, want) {
+  const conf = preloadGet()[id], q = await preloadQuery(true);
+  const r = { conf, enabled: q.enabled[id], allowed: q.allowed[id], live: q.effective[id] };
+  r.drift = conf !== want || (r.enabled !== undefined && r.enabled !== want);
+  if (r.drift) preloadSet(id, want);
+  return r;
 }
 
 // ---------- performance modes ----------
@@ -245,10 +258,11 @@ async function boot() {
   // Direct user changes still apply immediately.
   setTimeout(async () => {
     try {
-      const conf = preloadGet(), live = await preloadLive();
-      for (const id of PRELOAD_MANAGED) if (conf[id] !== undefined && live[id] !== undefined && live[id] !== conf[id]) await luna.call('luna://com.webos.service.preloadmanager/setPreloadPolicy', { application: { id, isEnabled: !!conf[id] } });
+      // 2.2.1: LG's isEnabled flag must equal G4's choice (not only the effective state, see preloadSet)
+      const conf = preloadGet(), q = await preloadQuery(true);
+      for (const id of PRELOAD_MANAGED) if (conf[id] !== undefined && q.enabled[id] !== undefined && q.enabled[id] !== !!conf[id]) await luna.call('luna://com.webos.service.preloadmanager/setPreloadPolicy', { application: { id, isEnabled: !!conf[id] } });
     } catch (e) { U.log('boot preload sync ' + e); }
   }, BOOT_PRELOAD_DELAY);
 }
 
-module.exports = { wallGallery, galleryFile, stats, procs, preloadGet, preloadLive, preloadSet, perfMode, boost, adblock, adblockActive, homeTarget, homeIsG4, weather, dailyWallpaper, boot, HEAVY };
+module.exports = { wallGallery, galleryFile, stats, procs, preloadGet, preloadLive, preloadSet, preloadCheck, perfMode, boost, adblock, adblockActive, homeTarget, homeIsG4, weather, dailyWallpaper, boot, HEAVY };

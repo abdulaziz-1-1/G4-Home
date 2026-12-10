@@ -4,7 +4,7 @@
 
 | Model | Firmware | SDK | Application | Community installer |
 | --- | --- | --- | --- | --- |
-| LG OLED77G46LA | 43.21.96 | 11.2.0 | 2.2.0 tested | Hardware test pending |
+| LG OLED77G46LA | 43.21.96 | 11.2.0 | 2.2.1 tested | Hardware test pending |
 | Other G4 variants | Any | Any | Untested | Untested |
 | Other LG webOS models | Any | Any | Untested | Untested |
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.1
+
+- Keep LG Home's preload off when that is the setting: G4 now sets LG's own flag, which LG resets at boot and on every
+  LG Home launch. A resident LG Home is closed once G4 is back in front, never while LG Home is in use.
+- Do not restart G4 over an app or LG Home that the user opened while a return check was pending.
+- Do not lose an LG Home launch made while G4 was closing the previous LG Home instance.
+- Keep the details and time of repeated diagnostic events, and send queued events when the page is hidden.
+- Refuse loopback requests that carry a website's origin or another host name (DNS rebinding).
+- Require the token for every action, and for screen capture, local files and folders, on-demand page fetches and
+  forced refreshes. Local photo and video URLs carry the token.
+
+The community package is a preview; see [Testing](docs/TESTING.md).
+
 ## 2.2.0
 
 - Replace per-app background tint with a uniform focus frame.

@@ -54,7 +54,7 @@ function diagnostics() {
   const window = {G4:{current:()=> 'home',data:{}}, addEventListener(){}};
   const context = {document,window,G4:window.G4,location:{protocol:'http:',search:''}, Date,
     performance:{now:()=>time}, PerformanceObserver:class { constructor(fn){observer=fn;} observe(){} },
-    setTimeout:(fn,ms) => {timers.push({fn,ms});return timers.length;}, setInterval(){},
+    setTimeout:(fn,ms) => {timers.push({fn,ms});return timers.length;}, clearTimeout(){}, setInterval(){},
     requestAnimationFrame:fn => {time+=16;fn();}};
   vm.runInNewContext(read('g4dev/launcher/src/js/diag.js'), context);
   return {stats:()=>window.G4D.stats(), dispatch:(name,event={})=>{for(const fn of handlers[name]||[])fn(event);},

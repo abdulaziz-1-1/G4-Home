@@ -6,7 +6,7 @@
 
   // WAM renderers are sandboxed to the app folder: file:// outside it (uploads, USB, internal
   // storage) fails silently. Everything is served by the root service over HTTP (with Range).
-  function rawUrl(p) { return G4.API + '/api/fs/raw?path=' + encodeURIComponent(p); }
+  function rawUrl(p) { return G4.rawUrl(p); }
   G4.mediaUrl = rawUrl;
 
   // recently played (per TV, newest first)

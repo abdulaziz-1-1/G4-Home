@@ -8,7 +8,7 @@ Back up your settings and media, and confirm that SSH and stock LG Home are avai
 
 ## Download and verify
 
-Get `g4home-2.2.0.tar.gz` and `SHA256SUMS` from the same [release](https://github.com/abdulaziz-1-1/G4-Home/releases). Keep them in the same directory. The standalone IPK contains only the launcher.
+Get `g4home-2.2.1.tar.gz` and `SHA256SUMS` from the same [release](https://github.com/abdulaziz-1-1/G4-Home/releases). Keep them in the same directory. The standalone IPK contains only the launcher.
 
 The computer-side installer uses Python 3, SSH and SCP. It verifies the bundle against the manifest before transferring it.
 
@@ -17,7 +17,7 @@ The computer-side installer uses Python 3, SSH and SCP. It verifies the bundle a
 Replace the example address and key path:
 
 ```sh
-python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.0.tar.gz --check
+python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.1.tar.gz --check
 ```
 
 This extracts temporary files and runs the compatibility probe without installing or changing the Home selection. Exit status 2 indicates an unresolved compatibility warning.
@@ -25,7 +25,7 @@ This extracts temporary files and runs the compatibility probe without installin
 ## Install or update
 
 ```sh
-python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.0.tar.gz
+python tools/install_to_tv.py 192.0.2.10 /path/to/your-key dist/g4home-2.2.1.tar.gz
 ```
 
 Add `--set-home` to select G4 Home as the system Home app. Updates back up the existing installation and preserve `/media/developer/g4data`, including settings and the phone-pairing token.

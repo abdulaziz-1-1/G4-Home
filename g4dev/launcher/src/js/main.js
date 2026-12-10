@@ -249,7 +249,7 @@
     wall.className = 'w-' + (c.wallpaper || 'aurora');
     var photo = wall.querySelector('.photo');
     if (c.wallpaper === 'daily') photo.style.backgroundImage = 'url(' + G4.API + '/api/wallpaper/daily?d=' + new Date().toISOString().slice(0, 10) + ')';
-    else if (c.wallpaper === 'photo' && c.wallPhoto) photo.style.backgroundImage = 'url("' + G4.API + '/api/fs/raw?path=' + encodeURIComponent(c.wallPhoto) + '")';
+    else if (c.wallpaper === 'photo' && c.wallPhoto) photo.style.backgroundImage = 'url("' + G4.rawUrl(c.wallPhoto) + '")';
     else photo.style.backgroundImage = '';
     if (c.wallpaper === 'photo' && !c.wallPhoto) wall.className = 'w-aurora';
   };
@@ -334,13 +334,24 @@
   }
   // A window created while the TV was powering off can never be activated, so Home
   // showed a black screen. If a relaunch does not bring us forward, the service restarts this window.
+  // the user opened LG Home within 3 s: WAM froze this page with the check pending, and when the user
+  // came back to G4 later the stale check fired at once, before the new relaunch had activated the window -> the service
+  // restarted a window that was coming to the front (TV: fired 9 s late). A check whose page was hidden or frozen after the
+  // relaunch is dropped (the relaunch that showed the page again armed its own) — not one that is only late because the
+  // page was busy; the request carries the relaunch time, so the service also leaves alone an app or an LG Home the user
+  // opened after it.
+  var awayAt = 0;
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') awayAt = Date.now(); });
+  document.addEventListener('freeze', function () { awayAt = Date.now(); });
   function checkActivated() {
     var s = window.webOSSystem;
     if (!s || typeof s.isActivated !== 'boolean') return;
+    var since = Date.now();
     clearTimeout(checkActivated.t);
     checkActivated.t = setTimeout(function () {
+      if (awayAt >= since || Date.now() - since > 15000) return; // hidden/frozen meanwhile: stale
       if (s.isActivated || document.hasFocus()) return;
-      G4.api('/api/home/recover', { reason: 'relaunch not activated' }).catch(function () {});
+      G4.api('/api/home/recover', { reason: 'relaunch not activated', since: since }).catch(function () {});
     }, 3000);
   }
   document.addEventListener('webOSRelaunch', function (e) {

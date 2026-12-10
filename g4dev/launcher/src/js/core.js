@@ -18,6 +18,9 @@
     (function attempt() { fetchToken().then(resolve).catch(function () { n++; setTimeout(attempt, Math.min(5000, 400 + n * 400)); }); })();
   });
   G4.refreshToken = function () { return fetchToken().catch(function () { return TOKEN; }); };
+  // a file of the family (USB, internal storage, sent from the phone) as an <img>/<video>/CSS URL: needs the token in the
+  // URL since 2.2.1 — a website could otherwise load it; diagnostics never log the query string
+  G4.rawUrl = function (p) { return API + '/api/fs/raw?path=' + encodeURIComponent(p) + '&k=' + encodeURIComponent(TOKEN); };
 
   // ---------- tiny helpers ----------
   G4.$ = function (s, r) { return (r || document).querySelector(s); };

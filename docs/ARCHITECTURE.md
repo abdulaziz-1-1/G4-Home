@@ -26,7 +26,7 @@ The launcher runs in WebAppMgr. The backend runs as root and uses webOS Luna ser
 
 ## Interfaces and state
 
-The UI uses a loopback HTTP service on port 8765. The phone companion uses port 8766 on the LAN and a per-device bearer token. HTTP is not encrypted. The browser companion is intended for a trusted local network, not exposure to the public internet.
+The UI uses a loopback HTTP service on port 8765. It refuses requests that carry a website's origin or another host name; actions and sensitive reads (screen capture, local files, on-demand fetches, forced refreshes) require the token, and the UI adds it to local media URLs. The phone companion uses port 8766 on the LAN and a per-device bearer token. HTTP is not encrypted. The browser companion is intended for a trusted local network, not exposure to the public internet.
 
 Settings, profiles, the pairing token, uploads and downloaded wallpapers are stored under /media/developer/g4data. The installer preserves this directory on updates.
 

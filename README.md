@@ -14,7 +14,7 @@ A custom home screen for LG webOS TVs, with Arabic and English support.
 - Media playback, subtitles, resume positions and phone uploads.
 - Homebrew app catalog, preload controls and local diagnostics.
 
-Version 2.2.0 adds a neutral focus frame, clearer labels and fewer row rebuilds when returning from apps. See the [changelog](CHANGELOG.md).
+Version 2.2.1 keeps LG Home's preload as configured, avoids restarting G4 over an app the user just opened and tightens the local API: websites cannot use it, and actions and sensitive reads need the token. See the [changelog](CHANGELOG.md).
 
 ## Requirements
 
@@ -26,7 +26,7 @@ The application has been tested on **LG OLED77G46LA**, firmware **43.21.96**, SD
 
 ## Installation
 
-Download the full `g4home-2.2.0.tar.gz` bundle and `SHA256SUMS` from [Releases](https://github.com/abdulaziz-1-1/G4-Home/releases), then follow the [installation guide](docs/INSTALL.md).
+Download the full `g4home-2.2.1.tar.gz` bundle and `SHA256SUMS` from [Releases](https://github.com/abdulaziz-1-1/G4-Home/releases), then follow the [installation guide](docs/INSTALL.md).
 
 The standalone IPK contains the launcher only. The full bundle includes the service, installer and recovery scripts. Keep the phone companion on a trusted local network.
 
@@ -37,7 +37,7 @@ The UI uses plain JavaScript and CSS; the service uses Node.js. Local tests requ
 ```sh
 node tools/qa/preload_boot_sim.js
 node --test tools/qa/launcher.test.cjs
-python tools/build_release.py 2.2.0
+python tools/build_release.py 2.2.1
 python tools/verify_release.py dist
 ```
 

@@ -68,7 +68,8 @@
     row.querySelector('.track').dataset.row = key;
     return row;
   }
-  function track(key) { var r = rowsEl.querySelector('.row[data-key="' + key + '"] .track'); return r; }
+  // 2.2.1: the home data can arrive before the rows are built (page restarted, warm service: 1 s) — nothing to fill yet
+  function track(key) { return rowsEl ? rowsEl.querySelector('.row[data-key="' + key + '"] .track') : null; }
 
   function favList() {
     var apps = G4.data.appMap;

@@ -46,7 +46,9 @@ function scrub(v, max) {
   return s.slice(0, max || 300);
 }
 const CTX_KEYS = ['page', 'focus', 'row', 'overlays', 'kids', 'heapMB', 'nodes', 'upS', 'vis', 'fg', 'rss', 'cpu', 'key', 'ms', 'path',
-  'status', 'appId', 'err', 'file', 'line', 'col', 'stack', 'svcWaitMs', 'loadMs', 'fails', 'n', 'max', 'p95', 'base', 'lag', 'mem', 'uri', 'sysUpS', 'player', 'ambient'];
+  'status', 'appId', 'err', 'file', 'line', 'col', 'stack', 'svcWaitMs', 'loadMs', 'fails', 'n', 'max', 'p95', 'base', 'lag', 'mem', 'uri', 'sysUpS', 'player', 'ambient',
+  // 2.2.1: slow-resume details (were dropped), delivery delay of a UI event, LG Home preload checks
+  'frameMs', 'longMs', 'longMax', 'rowsRebuilt', 'lateS', 'reason', 'conf', 'live', 'resident', 'requested', 'closed'];
 function cleanCtx(c) {
   const o = {};
   if (!c || typeof c !== 'object') return o;
@@ -77,7 +79,15 @@ setInterval(replayEarly, 20000).unref();
 function record(ev, src) {
   if (!clockOk()) { if (early.length < 200) early.push({ ev, src, m: mono() }); return null; }
   replayEarly();
-  return recordAt(ev, src, Date.now());
+  const now = Date.now();
+  // a UI event carries the time it happened. The page is frozen while an app is in front and may
+  // deliver it much later; the record keeps the real time and notes the delay (lateS). Implausible times are ignored.
+  const at = src === 'ui' && ev ? +ev.at : NaN;
+  if (at >= SANE && at <= now + 60000 && at >= now - 7 * 86400000) {
+    if (now - at >= 5000) ev = Object.assign({}, ev, { ctx: Object.assign({}, ev.ctx && typeof ev.ctx === 'object' ? ev.ctx : {}, { lateS: Math.round((now - at) / 1000) }) });
+    return recordAt(ev, src, Math.min(at, now));
+  }
+  return recordAt(ev, src, now);
 }
 function recordAt(ev, src, now) {
   try {
