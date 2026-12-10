@@ -11,7 +11,9 @@
 - Require the token for every action, and for screen capture, local files and folders, on-demand page fetches and
   forced refreshes. Local photo and video URLs carry the token.
 
-The community package is a preview; see [Testing](docs/TESTING.md).
+The community package was tested on one TV (install, update, reboot, rollback, uninstall) and remains a preview.
+Uninstalling clears recently played media and resume positions; settings and files are kept. See
+[Testing](docs/TESTING.md).
 
 ## 2.2.0
 

@@ -22,7 +22,7 @@ Version 2.2.1 keeps LG Home's preload as configured, avoids restarting G4 over a
 - Node.js 12+ and WebAppMgr with Chromium 111+.
 - At least 100 MB of free developer storage.
 
-The application has been tested on **LG OLED77G46LA**, firmware **43.21.96**, SDK **11.2.0**. The community package remains a **preview** pending its own installation and recovery tests. Other models and firmware versions are untested. See [compatibility](docs/COMPATIBILITY.md).
+The application has been tested on **LG OLED77G46LA**, firmware **43.21.96**, SDK **11.2.0**. The community package passed its installation, update, reboot, rollback and uninstall tests on that TV and remains a **preview**: physical remote presses, other models and firmware versions are untested. See [compatibility](docs/COMPATIBILITY.md).
 
 ## Installation
 

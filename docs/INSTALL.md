@@ -44,6 +44,6 @@ To uninstall:
 sh /var/lib/webosbrew/g4dev/uninstall.sh
 ```
 
-Uninstall keeps the data directory. The optional `--purge` flag deletes settings, uploads and wallpapers. Removal also re-enables Live Plus; review that preference afterwards.
+Uninstall keeps the data directory: settings, favorites, the pairing token, uploads and wallpapers. It clears the launcher's browser storage: recently played media, resume positions and cached thumbnails and artwork. A later installation starts with an empty recent-media list. The optional `--purge` flag also deletes settings, uploads and wallpapers. Removal re-enables Live Plus; review that preference afterwards.
 
 Keep your previous bundle and SSH access available for recovery. See [TESTING.md](TESTING.md) for the installation and update checks.
